@@ -4,7 +4,7 @@ Run the grandest little airport on the Atlantic crossing, 1958.
 
 Clear the propliners to land, send out fuel, bags and dinner, look after the passengers in the lounge, then wave everyone off on time. Spend the takings on stands, crews, a grand piano and a Sputnik chandelier, and see what the *Meridian Gazette* makes of your day.
 
-### ▶ Play: [nathbroon.github.io/meridian-field](https://nathbroon.github.io/meridian-field/)
+### ▶ Play: [meridian-field.croftware.com](https://meridian-field.croftware.com/)
 
 | | | |
 |---|---|---|
