@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Meridian Field</title>
+<!-- Meridian Field. Copyright (c) 2026 Nathan Brown, Croftware. All rights reserved. -->
+<meta name="copyright" content="© 2026 Nathan Brown, Croftware. All rights reserved.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- Meridian Field. Copyright (c) 2026 Croftware (Nathan Brown). All rights reserved. See LICENSE. -->
+
 <meta name="description" content="Run the grandest little airport on the Atlantic crossing, 1958. Land the propliners, load the bags, pour the martinis and wave them off on time.">
 <meta name="author" content="Nathan Brown, Croftware">
 <meta name="theme-color" content="#10262f">
@@ -107,6 +109,20 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .stamps button:disabled{opacity:.5;filter:grayscale(1);cursor:default}
 #card .end .alt{color:var(--ink);margin-top:6px}
 @media (max-width:350px){#hud{gap:5px}#hud b{padding-inline:4px;min-width:38px;font-size:17px}#snd{display:none!important}}
+.pair{display:flex;justify-content:center;gap:4px}
+#title .pair .alt{margin-inline:0}
+#title #cr{color:#fffaf0;font-size:14px;font-weight:400;margin:6px auto 0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#12262e1c;padding:3px;border-radius:3px}
+.seg button{border-radius:2px;background:none;padding:4px 4px 0;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--teal);color:#fff}
+#card .nt{font-size:15px;line-height:1.4;margin:8px 0 6px}
+.sl,.tg{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:50px;border-bottom:1px solid #12262e22;cursor:pointer;font-weight:400;font-size:15px;line-height:1.25}
+.sl span,.tg b{font-size:17px;font-weight:700;display:block}
+.sl input{flex:0 1 190px;height:44px;margin:0;accent-color:var(--coral)}
+.tg input{appearance:none;-webkit-appearance:none;flex:none;width:52px;height:30px;margin:6px 0;border-radius:15px;background:#12262e55;position:relative;cursor:pointer;transition:background .15s}
+.tg input::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:left .15s}
+.tg input:checked{background:var(--teal)}.tg input:checked::after{left:25px}
+.tg input:focus-visible,.sl input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 </style></head><body>
 <div id="hud" hidden>
 <div><b id="cash">$0</b><small id="dayl">Day 1</small></div>
@@ -122,14 +138,15 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="grain" aria-hidden="true"></div>
 <div id="say" role="status"></div>
 <div id="title"><div><h1>Meridian Field</h1><p>Crossroads of the Atlantic, 1958</p></div>
-<div><button class="go" id="play">Open the airport</button><button class="alt" id="pass" hidden>Passport: replay a day</button><button class="alt" id="fresh" hidden>Start again from day one</button><p id="inst" hidden></p></div></div>
+<div><button class="go" id="play">Open the airport</button><div class="pair"><button class="alt" id="pass" hidden>Passport</button><button class="alt" id="set">Settings</button></div><p id="inst" hidden></p><p id="cr">© 2026 Nathan Brown, Croftware</p></div></div>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 </div>
 <script>
+/*! Meridian Field. Copyright (c) 2026 Nathan Brown, Croftware. All rights reserved. */
 {
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 const TAU=Math.PI*2,R=Math.random,cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),lp=(a,b,t)=>a+(b-a)*t,pick=a=>a[R()*a.length|0];
-const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sysRM=matchMedia('(prefers-reduced-motion:reduce)').matches;let RM=sysRM;
 const C={deep:'#10262f',teal:'#17717a',tq:'#5bb5b0',pale:'#d8f0e6',gold:'#e0a63a',coral:'#d9512f',ink:'#12262e',paper:'#fffaf0',pink:'#f0a588',al:'#dfe9e8',al2:'#a9bcbe'};
 
 /* ---------- content ---------- */
@@ -171,12 +188,14 @@ const goal=()=>GOALS[day%4],prize=()=>100+Math.min(day,12)*25;
 
 /* ---------- state ---------- */
 const KEY='meridian-field-1';
-let S={day:0,cash:0,up:{},best:{},snd:1,mus:1,heat:0},day=0;
+let S={day:0,cash:0,up:{},best:{},snd:1,mus:1,heat:0,mv:6,fv:6,vib:1,pace:'std',calm:0,low:0,grain:1,hints:0},day=0;
 const load=d=>{if(d&&typeof d=='object'&&d.up)S={...S,...d}};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 window.claude?.hot?.snapshot?.(()=>S);
 const U=k=>S.up[k]||0;
+/* pace: patience, gap between flights, fees */
+const PACE={easy:[1.5,1.3,1],std:[1,1,1],rush:[.74,.78,1.2]},PA=()=>PACE[S.pace]||PACE.std;
 let mode='title',D=null,T=0,planes=[],ppl=[],fx=[],stands=[],runway=null,queue=[],busy=0,sayT=0;
 const other=n=>{const k=(n*7)%5;return[pick(['A busy Tuesday','The long weekend','Trade winds','The silver season','Full boards']),'The timetable never ends, and neither do the canapés.',{n:12+Math.min(6,n-9),gap:Math.max(7,8.6-(n-9)*.2),jet:1,mail:1,vip:k<3,fog:k==1,night:k==2||k==4,snow:k==3}]};
 const say=(t,d=3)=>{$('say').textContent=t;$('say').classList.add('on');sayT=d};
@@ -185,7 +204,7 @@ const say=(t,d=3)=>{$('say').textContent=t;$('say').classList.add('on');sayT=d};
 let W=0,H=0,s=1,F={},L={},bgF,bgL,bgG,bgH,dpr=1;
 function layout(){
  const r=$('stage').getBoundingClientRect();if(!r.width||!r.height)return;
- dpr=Math.min(2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
+ dpr=Math.min(S.low?1:2,devicePixelRatio||1);cv.width=r.width*dpr;cv.height=r.height*dpr;
  if(r.width/r.height<1.05){s=Math.min(r.width/400,r.height/600);W=r.width/s;H=r.height/s;const f=H*.565;F={x:0,y:0,w:W,h:f};L={x:0,y:f,w:W,h:H-f}}
  else{s=Math.min(r.height/440,r.width/700);W=r.width/s;H=r.height/s;const f=W*.55;F={x:0,y:0,w:f,h:H};L={x:f,y:0,w:W-f,h:H}}
  const sy=$('say').style;if(L.y){sy.top='auto';sy.bottom=(H-L.y-26)*s+'px'}else{sy.top='10px';sy.bottom='auto'}
@@ -460,11 +479,11 @@ function travel(c,w,h,i){const g0=h*.84,sk=[['#4fa6bd','#fbdca8'],['#7fb7cf','#f
 /* ---------- day flow ---------- */
 const spec=n=>DAYS[n]||other(n);
 function begin(){
- const [name,,o0]=D.def,ht=S.heat||0,o={...o0,gap:o0.gap*(1-.3*ht),n:o0.n+Math.round(ht*2)};D={...D,name,o,sent:0,next:.8,t:0,est:o.n*o.gap+35,prompt:0,early:0,req:0,srv:0,top:0,porter:0,mailIn:o.mail?1+(R()*(o.n-2)|0):-1,cat:day>0?{x:1.05,y:.8,tx:.7,ty:.8,cd:0,w:0,dir:-1}:null,bagT:day>0?18+R()*40:1e9,out:0,div:0,ont:0,mood:0,take:0,lounge:0,fees:0,streak:0,snow:0,vipIn:o.vip?2+(R()*2|0):-1,hint:'',host:3};if(D.vipIn==D.mailIn)D.mailIn=1;
+ const [name,,o0]=D.def,ht=S.heat||0,o={...o0,gap:o0.gap*PA()[1]*(1-.3*ht),n:o0.n+Math.round(ht*2)};D={...D,name,o,sent:0,next:.8,t:0,est:o.n*o.gap+35,prompt:0,early:0,req:0,srv:0,top:0,porter:0,mailIn:o.mail?1+(R()*(o.n-2)|0):-1,cat:day>0?{x:1.05,y:.8,tx:.7,ty:.8,cd:0,w:0,dir:-1}:null,bagT:day>0?18+R()*40:1e9,out:0,div:0,ont:0,mood:0,take:0,lounge:0,fees:0,streak:0,snow:0,vipIn:o.vip?2+(R()*2|0):-1,hint:'',host:3};if(D.vipIn==D.mailIn)D.mailIn=1;
  planes=[];ppl=[];fx=[];queue=[];runway=null;busy=0;stands=Array(2+U('stand')).fill(null);bake();mode='play';hud();chime()}
 function spawn(){const o=D.o,d=day;let k=pick(d<1?['dak','con']:d<2?['dak','con','con']:['dak','con','str','con']);if(o.jet&&(D.sent==1||R()<.4))k='jet';let l=pick(LINES);const mail=D.sent==D.mailIn;if(mail){k='dak';l=['Atlantic Mail','#b5442c','MAIL']}
  const used=planes.filter(p=>p.st=='hold').map(p=>p.slot);let sl=0;while(used.includes(sl))sl++;
- const pat=(d<1?60:o.fog?30:mail?28:38)*(1+U('radar')*.4)*(1-.2*(S.heat||0));
+ const pat=(d<1?60:o.fog?30:mail?28:38)*(1+U('radar')*.4)*(1-.2*(S.heat||0))*PA()[0];
  planes.push({k,l,no:l[2]+' '+(100+R()*800|0),city:pick(CITIES),st:'hold',a:Math.PI,slot:sl,x:-.2,y:.12,z:.42,dir:1,pat,max:pat,mail,sv:{fuel:0,bags:0,meal:mail?2:0},pax:[],in:0,vip:D.sent==D.vipIn});D.sent++}
 const fly=(p,segs,done)=>{p.segs=segs;p.done=done;p.sg=null};
 const tween=(p,dt)=>{if(!p.segs)return;if(!p.sg){const n=p.segs.shift();if(!n){p.segs=null;const f=p.done;p.done=null;f&&f();return}if(n.x0!=null){p.x=n.x0;p.y=n.y0}if(n.on)n.on();p.sg={...n,t:0,sx:p.x,sy:p.y,sz:p.z};if(n.dir)p.dir=n.dir;p.tilt=n.tilt||0}
@@ -473,7 +492,7 @@ const RT=()=>U('light')?.75:1;
 
 function doRunway(){if(runway||!queue.length)return;if(D.snow>=1)return;const j=queue.shift(),p=j.p,k=RT(),y=P.rw+.012,fog=D.o.fog?1.35:1;runway=p;
  if(j.t=='land'){p.st='land';const [sx,sy]=P.st[p.stand];
-  fly(p,[{x:-.25,y:.17,d:1*k,dir:-1,e:'in',z:.46},{x0:-.25,y0:.17,x:.2,y,d:1.1*k*fog,dir:1,z:.56,ey:1.4,on:()=>{p.gear=1}},{x:.925,y,d:1.4*k,e:'out',on:()=>{puff(.2,y+.03);snd('land')}},{x:.925,y:.5,d:.7,dir:-1,z:.75,on:()=>{runway=null}},{x:sx,y:sy,d:1.1,e:'io',z:1}],()=>{p.st='gate';p.q=0;p.dir=-1;const m=p.mail?26:((day<1?80:50)+KIND[p.k][1]*3)*(1-.22*(S.heat||0));p.pat=p.max=m;arrive(p)})}
+  fly(p,[{x:-.25,y:.17,d:1*k,dir:-1,e:'in',z:.46},{x0:-.25,y0:.17,x:.2,y,d:1.1*k*fog,dir:1,z:.56,ey:1.4,on:()=>{p.gear=1}},{x:.925,y,d:1.4*k,e:'out',on:()=>{puff(.2,y+.03);snd('land')}},{x:.925,y:.5,d:.7,dir:-1,z:.75,on:()=>{runway=null}},{x:sx,y:sy,d:1.1,e:'io',z:1}],()=>{p.st='gate';p.q=0;p.dir=-1;const m=PA()[0]*(p.mail?26:((day<1?80:50)+KIND[p.k][1]*3)*(1-.22*(S.heat||0)));p.pat=p.max=m;arrive(p)})}
  else{p.st='take';stands[p.stand]=null;
   fly(p,[{x:.075,y:.5,d:1,dir:-1,e:'io',z:.75},{x:.075,y,d:.6*k,z:.56},{x:.7,y,d:1.3*k,e:'in',dir:1,on:()=>snd('take')},{x:1.3,y:.05,d:1.1*k,z:.45,tilt:-.25,on:()=>{runway=null;p.gear=0;pay(p)}}],()=>{p.dead=1})}}
 function arrive(p){snd('ding');const n=p.mail?0:KIND[p.k][1];p.n=n;p.at=0;if(p.mail)say('The mail is in. Fuel and sacks, quick!');for(let i=0;i<n;i++)setTimeoutG(i*.45+.2,()=>{const q={fl:p,look:look(),zone:'F',x:p.x+.02,y:p.y+.045,tx:.5,ty:1.02,sp:.33,st:'in',ph:R()*9,mood:U('globe')?.68:.5,cd:.3+R()*1.6,wants:0,bag:R()<.5,dir:1};
@@ -481,7 +500,7 @@ function arrive(p){snd('ding');const n=p.mail?0:KIND[p.k][1];p.n=n;p.at=0;if(p.m
   p.pax.push(q);ppl.push(q)})}
 const timers=[];const setTimeoutG=(t,f)=>timers.push({t,f});
 function pay(p){const m=p.pax.reduce((a,q)=>a+q.mood,0)/(p.pax.length||1),ont=p.pat>0,early=ont&&p.pat/p.max>.42;if(ont){D.streak++;D.ont++;D.top=Math.max(D.top,D.streak)}else D.streak=0;if(early)D.early++;const mult=1+Math.min(5,Math.max(0,D.streak-1))*.1;
- const v=Math.round(((p.mail?(ont?110:30):45+p.n*20*(.35+m)+(ont?40:0)+(p.vip?80:0))+(early?25:0))*mult*(U('first')?1.25:1)*.74);D.fees+=v;earn(v,'F',.8,.3,early?'Ahead of time':ont?'On time':'Late');wish();D.out++;D.mood+=m;snd('cash')}
+ const v=Math.round(((p.mail?(ont?110:30):45+p.n*20*(.35+m)+(ont?40:0)+(p.vip?80:0))+(early?25:0))*mult*(U('first')?1.25:1)*.74*PA()[2]);D.fees+=v;earn(v,'F',.8,.3,early?'Ahead of time':ont?'On time':'Late');wish();D.out++;D.mood+=m;snd('cash')}
 function wish(){if(!D.goal&&goal()[1]()){D.goal=1;S.cash+=prize();D.take+=prize();hud();chime();say(`Head office is delighted: $${prize()} bonus`,4)}}
 function earn(v,z,x,y,t){S.cash+=v;D.take+=v;fx.push({z,x,y,t:0,s:'+$'+v,b:t});hud()}
 const puff=(x,y)=>{for(let i=0;i<5;i++)fx.push({z:'F',x:x+R()*.03,y,t:0,puff:4+R()*5})};
@@ -505,7 +524,7 @@ function plough(){if(D.o.snow&&D.snow>=.6&&!D.pl){D.pl=.001;snd('tap')}}
 /* tappable things, rebuilt each frame while drawing */
 let hot=[];
 const add=(x,y,r,f)=>hot.push({x,y,r,f});
-cv.addEventListener('pointerdown',e=>{if(mode!='play')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/s,y=(e.clientY-r.top)/s;let b=null,bd=9;for(const h of hot){const d=Math.hypot(h.x-x,h.y-y)/h.r;if(d<1&&d<bd){bd=d;b=h}}if(b){b.f();try{navigator.vibrate?.(8)}catch(e){}}});
+cv.addEventListener('pointerdown',e=>{if(mode!='play')return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/s,y=(e.clientY-r.top)/s;let b=null,bd=9;for(const h of hot){const d=Math.hypot(h.x-x,h.y-y)/h.r;if(d<1&&d<bd){bd=d;b=h}}if(b){b.f();if(S.vib)try{navigator.vibrate?.(8)}catch(e){}}});
 
 /* ---------- update ---------- */
 function update(dt){D.t+=dt;T+=dt;
@@ -532,14 +551,14 @@ function update(dt){D.t+=dt;T+=dt;
   else if(q.st=='crew')go(q,...P.door,'leave');
   else if(q.st=='leave'){q.st='walk';q.zone='F';q.x=.5;q.y=1.02;q.tx=q.fl.x+.02;q.ty=q.fl.y+.045}
   else if(q.st=='walk'){q.dead=1;if(!q.crew)q.fl.in++}
-  if(q.st=='sit'&&!q.bd){if(!q.want){q.cd-=dt;if(q.cd<=0&&q.wants<3){q.want=q.vip?'champ':pick(U('shop')?['drink','phone','gift','drink']:['drink','phone','drink']);q.wp=q.wm=(day<1?20:13)*pk*(1-.15*(S.heat||0));D.req++;}}
+  if(q.st=='sit'&&!q.bd){if(!q.want){q.cd-=dt;if(q.cd<=0&&q.wants<3){q.want=q.vip?'champ':pick(U('shop')?['drink','phone','gift','drink']:['drink','phone','drink']);q.wp=q.wm=(day<1?20:13)*pk*(1-.15*(S.heat||0))*PA()[0];D.req++;}}
    else{q.wp-=dt;if(q.wp<=0){q.want=null;q.wants++;q.cd=5+R()*5;q.mood=Math.max(0,q.mood-.28);fx.push({z:'L',x:q.x,y:q.y-.2,t:0,s:pick(['Hmph','Really!','Well!']),bad:1})}}}}
  ppl=ppl.filter(q=>!q.dead);
  if(U('host')){D.host-=dt;if(D.host<=0){const q=ppl.filter(q=>q.want).sort((a,b)=>a.wp-b.wp)[0];if(q){serve(q,1);D.host=4}}}
  for(const f of fx)f.t+=dt;fx=fx.filter(f=>f.t<1.5);
  critters(dt);
  if(sayT>0){sayT-=dt;if(sayT<=0)$('say').classList.remove('on')}
- if(day<1)hint();
+ if(day<1||S.hints)hint();
  if(D.sent==D.o.n&&!planes.length)finish()}
 /* Stowaway the airport cat, and suitcases that fall off the cart */
 function critters(dt){const c=D.cat;if(c){c.cd-=dt;const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);c.mv=d>.008;if(c.mv){c.x+=dx/d*Math.min(d,dt*.085);c.y+=dy/d*Math.min(d,dt*.085);if(Math.abs(dx)>.01)c.dir=dx>0?1:-1;c.w=4+R()*6}else{c.w-=dt;if(c.w<0){c.tx=.12+R()*.76;c.ty=pick([.74,.97])+R()*.02}}}
@@ -639,7 +658,7 @@ function poster(){const w=W,h=H,gy=h*.74,wide=w>h*1.05,u=Math.min(1.350,w/360),k
   box(c,0,h*.86,w,h,lg(c,0,h*.86,0,h,'#10262f00','#10262fee'))});PB.key=key}
  g.drawImage(PB,0,0,w,h);const bob=RM?0:Math.sin(T*.8)*4,pz=wide?h/265:w/196;
  plane(g,'con','#d9512f',w*.5,h*.42+bob,pz,1,{tilt:-.13,prop:1,name:'Pan Meridian',big:1});
- const z=cl(h*.0033,1.700,3),y=gy+(h-gy)*.47;[[-.30,CAPT],[-.17,STEW(0)],[-.05,STEW(1)],[.10,{f:0,sk:SK[0],co:'#3a4350',c2:'#d79a2b',h:HAIR[0],ht:1,v:0}],[.23,{f:1,sk:SK[0],co:'#d79a2b',c2:'#8c2f45',h:HAIR[4],ht:1,v:2}]].forEach(([x,look],i)=>person(g,{look,bag:i!=4,mv:0,ph:0,dir:i>2?-1:1},w*.53+x*Math.min(w,460)*1.080,y+(i%2)*8,z*(1+(i%2)*.04)*(1+(RM?0:Math.sin(T*1.600+i*1.300)*.004)),0));
+ const z=cl(h*.0033,1.700,3),y=gy+(h-gy)*.2;[[-.30,CAPT],[-.17,STEW(0)],[-.05,STEW(1)],[.10,{f:0,sk:SK[0],co:'#3a4350',c2:'#d79a2b',h:HAIR[0],ht:1,v:0}],[.23,{f:1,sk:SK[0],co:'#d79a2b',c2:'#8c2f45',h:HAIR[4],ht:1,v:2}]].forEach(([x,look],i)=>person(g,{look,bag:i!=4,mv:0,ph:0,dir:i>2?-1:1},w*.53+x*Math.min(w,460)*1.080,y+(i%2)*8,z*(1+(i%2)*.04)*(1+(RM?0:Math.sin(T*1.600+i*1.300)*.004)),0));
  cat(g,w*.53+.36*Math.min(w,460)*1.080,y+12,z*.86,{dir:-1,mv:0});for(let i=0;i<4;i++)gull(g,w*(.66+i*.075)+Math.sin(T*.4+i)*6,h*(.235+(i%2)*.02),.9,i)}
 
 /* ---------- screens ---------- */
@@ -655,22 +674,34 @@ function intro(){timers.length=0;D={def:spec(day),o:{n:0},t:0,est:1,out:0,div:0,
  $('go').onclick=()=>{ac?.resume();$('sheet').hidden=true;begin()}}
 function headline(st){const o=D.o;if(D.div>1)return`${D.div} aircraft sent on to Shannon`;if(st<3)return'Passengers grumble at Meridian';if(D.def[0].includes('royal'))return st>3?'Her Grace is charmed':'Her Grace is kept waiting';if(o.vip&&st>3)return'Film star toasts Meridian';if(o.fog)return st>3?'Fog? What fog?':'Fog slows the crossing';if(o.snow)return st>3?'Meridian digs out in style':'Snow tangles timetable';if(o.night&&st>3)return'City of light, by midnight';if(day==5&&st>3)return'The jet age lands on time';return st>4?pick(['Finest stop on the Atlantic','Not a minute late, not a hair out of place','The martinis are worth the detour']):st>3?'A handsome day at Meridian':'Meridian muddles through'}
 function finish(){mode='sheet';const n=D.o.n,sv=D.req?D.srv/D.req:1,sc=.42*D.ont/n+.33*sv+.25*D.out/n-.04*D.div,st=sc>=.93?5:sc>=.81?4:sc>=.62?3:sc>=.4?2:1,d=day,next=d==S.day,old=S.best[d]||0;S.best[d]=Math.max(old,st);if(next)S.day++;
- const h0=S.heat||0;S.heat=cl(h0+[-.3,-.3,-.18,-.05,.08,.2][st]);save();chime();[1,2,3,4,5].slice(0,st).forEach((_,i)=>setTimeout(()=>snd('pop'),500+i*170));
+ const h0=S.heat||0;S.heat=cl(h0+[-.3,-.3,-.18,-.05,.08,.2][st],S.pace=='rush'?.4:0,S.pace=='easy'?.35:1);save();chime();[1,2,3,4,5].slice(0,st).forEach((_,i)=>setTimeout(()=>snd('pop'),500+i*170));
  const head=headline(st),note=S.heat>h0+.05?'Word is getting round. Expect a busier board.':S.heat<h0-.05?'Head office has eased the timetable a little.':'',last=d==9&&next?'<p><b>You did it.</b> Meridian Field is the crossroads of the world. The flights keep coming if you do.</p>':'';
  const F0=[['Away on time',`${D.ont} of ${n}`],['Requests looked after',`${D.srv} of ${D.req}`],...(D.div?[['Diverted',D.div]]:[]),['Flight fees','$'+D.fees],['Lounge takings','$'+D.lounge]];
  let first=1;const draw=()=>{const y=$('sheet').scrollTop,L0=[...UPS].sort((a,b)=>(U(a[0])>=a[3].length)-(U(b[0])>=b[3].length));card(`<div class="gaz"><h2>The Meridian Gazette</h2><small><span>1958, late edition</span><span>Day ${d+1}</span><span>Five cents</span></small><h1>${head}</h1><canvas role="img" aria-label="Newspaper photograph"></canvas><div class="stars" role="img" aria-label="${st} out of 5 stars">${starRow(st)}</div></div><section>${last}${note?`<p style="text-align:center">${note}</p>`:''}<ul>${F0.map(([a,b])=>`<li><span>${a}</span><strong>${b}</strong></li>`).join('')}</ul>${`<div class="wire" style="margin-top:12px"><span><b>Head office:</b> ${goal()[0]()}. ${D.goal?'Splendid work.':`Not today (${goal()[2]()}).`}</span><strong>${D.goal?'+$'+prize():'$0'}</strong></div>`}<h3><span>Improvements</span><span>$${S.cash.toLocaleString('en')}</span></h3><ul>${L0.map(([k,nm,ds,pr])=>{const l=U(k),mx=l>=pr.length;return`<li class="${mx?'own':''}"><span><b>${nm}</b>${mx?ds[pr.length-1]:ds[l]}</span><button data-k="${k}" ${mx||S.cash<pr[l]?'disabled':''}>${mx?'Owned':'$'+pr[l].toLocaleString('en')}</button></li>`}).join('')}</ul></section><div class="end"><button class="go" id="go">${next?'Next day':`On to day ${S.day+1}`}</button></div>`);
   paint(document.querySelector('.gaz canvas'),d,.4);document.querySelectorAll('.stars svg').forEach((x,i)=>{if(first)x.style.animationDelay=.45+i*.17+'s';else x.style.animation='none'});first=0;
   $('sheet').scrollTop=y;document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const u=UPS.find(a=>a[0]==b.dataset.k),c=u[3][U(u[0])];if(S.cash<c)return;S.cash-=c;S.up[u[0]]=U(u[0])+1;save();snd('cash');stands.length=0;bake();hud();draw()});$('go').onclick=()=>{day=S.day;intro()}};draw()}
-function pause(){if(mode=='pause'){ac?.resume();mode='play';$('sheet').hidden=true;return}if(mode!='play')return;mode='pause';
- card(`<header><h2>Taking a breather</h2><p>Day ${day+1}, ${D.def[0]}</p></header><section><div class="wire"><span><b>Head office:</b> ${goal()[0]()}.</span><strong>${D.goal?'Done':goal()[2]()}</strong></div><p>Tap the round white badges to act. Rings show how long people will wait. Prompt service earns bigger tips, and a run of on-time flights raises every fee.</p><div class="duo"><button id="mB"></button><button id="sB"></button></div><p>Your progress is saved at the end of each day.</p></section><div class="end"><button class="go" id="go">Back to work</button><button class="alt" id="quit">Leave for the title page</button></div>`);
- const lab=()=>{$('mB').textContent=S.mus?'Music on':'Music off';$('sB').textContent=S.snd?'Sound on':'Sound off'};lab();$('mB').onclick=()=>{setMus();lab()};$('sB').onclick=()=>{$('snd').click();lab()};$('go').onclick=pause;$('quit').onclick=front}
+function pause(){if(mode=='pause'){ac?.resume();mode='play';$('sheet').hidden=true;return}if(mode!='play')return;mode='pause';breather()}
+function breather(){card(`<header><h2>Taking a breather</h2><p>Day ${day+1}, ${D.def[0]}</p></header><section><div class="wire"><span><b>Head office:</b> ${goal()[0]()}.</span><strong>${D.goal?'Done':goal()[2]()}</strong></div><p>Tap the round white badges to act. Rings show how long people will wait. Prompt service earns bigger tips, and a run of on-time flights raises every fee.</p><button class="wide" id="sB">Settings</button><p style="margin-top:14px">Your progress is saved at the end of each day.</p></section><div class="end"><button class="go" id="go">Back to work</button><button class="alt" id="quit">Leave for the title page</button></div>`);
+ $('sB').onclick=()=>settings(breather);$('go').onclick=pause;$('quit').onclick=front}
+/* everything a player might want to change; saved at once */
+const apply=()=>{RM=sysRM||!!S.calm;$('grain').hidden=!S.grain;mix();if(W){PB=null;layout()}};
+function settings(back){const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t])=>`<button data-s="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join('')}</div>`,sld=(id,k,t)=>`<label class="sl" for="${id}"><span>${t}</span><input type="range" id="${id}" min="0" max="10" step="1" data-k="${k}" value="${S[k]}"></label>`,tog=(k,t,d='')=>`<label class="tg" for="t-${k}"><span><b>${t}</b>${d}</span><input type="checkbox" role="switch" id="t-${k}" data-t="${k}" ${S[k]?'checked':''}></label>`;
+ const note={easy:'Fewer flights at once, and everyone waits longer.',std:'The timetable as printed.',rush:'More flights, less patience, fees up 20%.'};
+ card(`<header><h2>Settings</h2></header><section><h3>Pace</h3>${seg('pace',[['easy','Leisurely'],['std','Standard'],['rush','Rush hour']])}<p class="nt" id="pn">${note[S.pace]||note.std}</p><h3>Sound</h3>${tog('snd','All sound')}${sld('v-m','mv','Music')}${sld('v-f','fv','Effects')}<h3>Play</h3>${tog('hints','Hints every day','Suggests what to tap next')}${navigator.vibrate?tog('vib','Vibrate on tap'):''}<h3>Picture</h3>${tog('calm','Less movement','Stills the snow, gulls and pulsing badges')}${tog('grain','Print grain','The speckle of an old poster')}${tog('low','Battery saver','Simpler, slower drawing for older phones')}<h3>Progress</h3><button class="wide" id="wipe">Start again from day one</button><h3>About</h3><p class="nt">Meridian Field, version 1.1<br>© 2026 Nathan Brown, Croftware. All rights reserved.<br>nathan@croftware.com</p><p class="nt">All airlines, people and places at the field are invented. Lettering: Josefin Sans, Limelight and Yellowtail, used under open licences.</p></section><div class="end"><button class="go" id="go">Done</button></div>`);
+ const each=(q,f)=>document.querySelectorAll('#card '+q).forEach(f);
+ each('[data-s]',b=>b.onclick=()=>{S[b.dataset.s]=b.dataset.v;save();each(`[data-s="${b.dataset.s}"]`,x=>x.setAttribute('aria-pressed',x===b));$('pn').textContent=note[S.pace];snd('tap')});
+ each('[data-k]',i=>{i.oninput=()=>{S[i.dataset.k]=+i.value;if(i.dataset.k=='mv')S.mus=+i.value>0?1:0;mix()};i.onchange=()=>{save();if(i.dataset.k=='fv')snd('pop')}});
+ each('[data-t]',i=>i.onchange=()=>{S[i.dataset.t]=i.checked?1:0;save();sw();apply();snd('tap')});
+ let sure=0;$('wipe').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{if(sure&&e.target.isConnected){sure=0;e.target.textContent='Start again from day one'}},3500);return}const{mv,fv,vib,pace,calm,low,grain,hints,snd:sd,mus:mm}=S;S={day:0,cash:0,up:{},best:{},heat:0,mv,fv,vib,pace,calm,low,grain,hints,snd:sd,mus:mm};day=0;D=null;save();front()};
+ $('go').onclick=()=>{save();back()}}
 function passport(){card(`<header><h2>Passport</h2><p>Fly any day again for a better rating</p></header><section><div class="stamps">${DAYS.map((q,i)=>`<button data-d="${i}" ${i<=S.day?'':'disabled'}><canvas></canvas>${q[0]}<div>${i<=S.day?starRow(S.best[i]||0):'Not yet flown'}</div></button>`).join('')}</div></section><div class="end"><button class="go" id="go">Close</button></div>`);
  document.querySelectorAll('.stamps button').forEach(b=>{paint(b.firstChild,+b.dataset.d);b.onclick=()=>{day=+b.dataset.d;intro()}});$('go').onclick=front}
 $('pau').onclick=pause;addEventListener('keydown',e=>{if(e.key=='p'||e.key=='Escape')pause()});document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='play')pause();save();ac?.suspend()}else if(S.snd)ac?.resume()});
 
 /* ---------- sound: lounge trio and effects ---------- */
-let ac,out,mus,nz;
-function audio(){if(ac)return;try{ac=new(window.AudioContext||webkitAudioContext)();out=ac.createGain();out.gain.value=S.snd?.5:0;out.connect(ac.destination);mus=ac.createGain();mus.gain.value=S.mus?.5:0;mus.connect(out);nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;let nt=ac.currentTime+.2,bt=0;const Q=[[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,13,16,19],[5,9,12,16],[7,11,14,17],[4,7,11,14],[9,13,16,19]],hz=m=>440*2**((m-69)/12);
+let ac,master,out,mus,nz;
+const mix=()=>{if(!ac)return;master.gain.value=S.snd?1:0;mus.gain.value=S.mus?.25*(S.mv??6)/6:0;out.gain.value=.5*(S.fv??6)/6};
+function audio(){if(ac)return;try{ac=new(window.AudioContext||webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);out=ac.createGain();out.connect(master);mus=ac.createGain();mus.connect(master);mix();nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;let nt=ac.currentTime+.2,bt=0;const Q=[[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,13,16,19],[5,9,12,16],[7,11,14,17],[4,7,11,14],[9,13,16,19]],hz=m=>440*2**((m-69)/12);
  setInterval(()=>{if(ac.state!='running'){return}if(nt<ac.currentTime)nt=ac.currentTime+.05;while(nt<ac.currentTime+.4){const b=.53,q=Q[(bt>>2)%8],k=bt%4,nx=Q[((bt>>2)+1)%8][0];
   tone(hz(36+(k==3?nx+(R()<.5?1:-1):q[k])),nt,.42,'triangle',.34,mus);hiss(nt,k%2?.12:.05,k%2?.06:.035);if(k%2)hiss(nt+b*.66,.04,.03);
   if(k==0||R()<.18)q.slice(1).forEach(n=>tone(hz(60+n%12),nt+(k?b*.66:0),.9,'sine',.045,mus));
@@ -680,19 +711,19 @@ const hiss=(t,d,v,f=6500,to=mus)=>{const b=ac.createBufferSource(),h=ac.createBi
 function snd(k){if(!ac||!S.snd)return;const t=ac.currentTime;if(k=='tap')tone(620,t,.09,'triangle',.25);if(k=='pop'){tone(780,t,.12,'sine',.25);tone(1170,t+.06,.16,'sine',.2)}if(k=='no'){tone(200,t,.16,'triangle',.3);tone(160,t+.1,.2,'triangle',.3)}if(k=='cash'){[1320,1760,2217].forEach((f,i)=>tone(f,t+i*.06,.3,'sine',.14))}if(k=='ding'){tone(988,t,.7,'sine',.2)}if(k=='purr'){for(let i=0;i<9;i++)hiss(t+i*.085,.07,.35,320,out)}if(k=='land')hiss(t,.7,.25,900,out);if(k=='take'){hiss(t,2.2,.2,500,out);const o=tone(70,t,2.2,'sawtooth',.08);o.frequency.linearRampToValueAtTime(130,t+1.8)}}
 function chime(){if(!ac||!S.snd)return;[784,659,523].forEach((f,i)=>tone(f,ac.currentTime+i*.28,1.1,'sine',.22))}
 const sw=()=>{$('sndw').setAttribute('d',S.snd?'M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11':'M17 9.500l5 5M22 9.500l-5 5')};
-const setMus=()=>{S.mus=S.mus?0:1;audio();if(mus)mus.gain.value=S.mus?.5:0;save()};
-$('snd').onclick=()=>{S.snd=S.snd?0:1;audio();ac?.resume();if(out)out.gain.value=S.snd?.5:0;sw();save()};
+const setMus=()=>{S.mus=S.mus?0:1;audio();mix();save()};
+$('snd').onclick=()=>{S.snd=S.snd?0:1;audio();ac?.resume();mix();sw();save()};
 
 /* ---------- start ---------- */
 {const n=document.createElement('canvas');n.width=n.height=160;const x=n.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=R()<.5?20:255;d.data[i+3]=R()*13}x.putImageData(d,0,0);$('grain').style.backgroundImage=`url(${n.toDataURL()})`}
 $('play').onclick=()=>{audio();ac?.resume();chime();day=S.day;intro()};
 $('pass').onclick=()=>{audio();ac?.resume();passport()};
-{let sure=0;$('fresh').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{sure=0;e.target.textContent='Start again from day one'},3500);return}S={day:0,cash:0,up:{},best:{},snd:S.snd,mus:S.mus,heat:0};save();$('play').click()}}
-const front=()=>{const on=S.day>0||S.cash>0;$('play').textContent=on?`Continue, day ${S.day+1}`:'Open the airport';$('fresh').hidden=!on;$('pass').hidden=!on;$('hud').hidden=true;$('sheet').hidden=true;$('title').hidden=false;mode='title';layout()};
-const boot=d=>{load(d);sw();front()};
+$('set').onclick=()=>{audio();ac?.resume();settings(front)};
+const front=()=>{const on=S.day>0||S.cash>0;$('play').textContent=on?`Continue, day ${S.day+1}`:'Open the airport';$('pass').hidden=!on;$('hud').hidden=true;$('sheet').hidden=true;$('title').hidden=false;mode='title';layout()};
+const boot=d=>{load(d);apply();sw();front()};
 const h0=window.claude?.hot;if(h0?.ready)h0.ready(boot);else boot(h0?.data);
 const ro=new ResizeObserver(layout);ro.observe($('stage'));if(document.fonts?.load)Promise.all(['16px Limelight','16px Yellowtail',"400 16px 'Josefin Sans'","700 16px 'Josefin Sans'"].map(f=>document.fonts.load(f))).then(()=>{PB=null;bake();const t=$('tp');if(t&&mode=='sheet')paint(t,day)}).catch(()=>{});
-let lt=0;const tick=t=>{const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(mode=='play')update(dt);else if(mode=='title')T+=dt;render();requestAnimationFrame(tick)};requestAnimationFrame(tick);
+let lt=0;const tick=t=>{if(S.low&&t-lt<30){requestAnimationFrame(tick);return}const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(mode=='play')update(dt);else if(mode=='title')T+=dt;render();requestAnimationFrame(tick)};requestAnimationFrame(tick);
 window.field={get s(){return{mode,D,S,planes,ppl,stands,busy}},step:n=>{for(let i=0;i<n&&mode=='play';i++)update(.05)},art:{plane,star4,ci,box,lg,rays,cloud},act:{clear,service,board,serve,depart,plough,canBoard}};
 }
 </script><script>

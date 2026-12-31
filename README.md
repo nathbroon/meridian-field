@@ -14,6 +14,7 @@ Clear the propliners to land, send out fuel, bags and dinner, look after the pas
 - Made for phones, and happy on tablets and computers too.
 - Plays offline once it has loaded. No accounts, no adverts, no tracking. Progress is kept on your own device.
 - The better you do, the busier it gets. Have a rough day and head office eases the timetable.
+- Settings for pace, music and effects volume, hints, movement and battery use.
 
 ## Install it on a phone
 
