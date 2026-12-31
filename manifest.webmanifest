@@ -1,0 +1,26 @@
+{
+  "name": "Meridian Field",
+  "short_name": "Meridian",
+  "description": "Run the grandest little airport on the Atlantic crossing, 1958. Land the propliners, load the bags, pour the martinis and wave them off on time.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#10262f",
+  "theme_color": "#10262f",
+  "lang": "en",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "screenshots/phone-title.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Meridian Field, 1958"},
+    {"src": "screenshots/phone-day.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A busy day on the apron"},
+    {"src": "screenshots/phone-night.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Night flights and a full lounge"},
+    {"src": "screenshots/desktop.jpg", "sizes": "1920x1200", "type": "image/jpeg", "form_factor": "wide", "label": "On a bigger screen"}
+  ]
+}
