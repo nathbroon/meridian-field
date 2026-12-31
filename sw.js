@@ -1,6 +1,6 @@
 /* Meridian Field: the page comes from the network when there is one, so updates arrive at once;
    everything is kept for playing offline. Change VERSION whenever a file changes. */
-const VERSION='meridian-3d48063b1b';
+const VERSION='meridian-a0c8c4325b';
 const FILES=['./','manifest.webmanifest','apple-touch-icon.png','icons/icon-192.png','icons/icon-512.png',
 'fonts/josefin-sans-latin-400-normal.woff2','fonts/josefin-sans-latin-600-normal.woff2','fonts/josefin-sans-latin-700-normal.woff2','fonts/limelight-latin-400-normal.woff2','fonts/yellowtail-latin-400-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));

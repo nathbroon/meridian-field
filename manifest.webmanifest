@@ -20,6 +20,7 @@
   "screenshots": [
     {"src": "screenshots/phone-title.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Meridian Field, 1958"},
     {"src": "screenshots/phone-day.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "A busy day on the apron"},
+    {"src": "screenshots/phone-story.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Your choices shape the story"},
     {"src": "screenshots/phone-night.jpg", "sizes": "780x1688", "type": "image/jpeg", "form_factor": "narrow", "label": "Night flights and a full lounge"},
     {"src": "screenshots/desktop.jpg", "sizes": "1920x1200", "type": "image/jpeg", "form_factor": "wide", "label": "On a bigger screen"}
   ]

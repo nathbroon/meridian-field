@@ -123,6 +123,28 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tg input::after{content:'';position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:left .15s}
 .tg input:checked{background:var(--teal)}.tg input:checked::after{left:25px}
 .tg input:focus-visible,.sl input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#title .pair .alt{padding-inline:12px}
+.sa{display:block;width:100%;aspect-ratio:2/1;border:8px solid var(--paper);border-bottom:0}
+.who{margin:-15px 0 0 18px;position:relative;display:inline-block;background:var(--coral);color:#fff;padding:7px 13px 4px;font-size:15px;line-height:1.2;border-radius:2px;max-width:calc(100% - 36px)}
+#card .sc h2{font:400 26px/1.1 Limelight,serif;margin:2px 0 10px}
+#card .sc h3{margin-top:4px;font-size:21px}
+.opts{display:grid;gap:9px;padding-bottom:8px}
+.opts button{text-align:left;background:#fff;border-radius:3px;padding:11px 14px 8px;box-shadow:inset 0 0 0 1.5px #17717a,0 2px 0 #17717a44;line-height:1.25;min-height:52px}
+.opts button:active{background:#e4f1ee}
+.opts b{display:block;font-size:17px;font-weight:700}
+.opts small{display:block;font-size:15px;font-weight:400;margin-top:2px}
+.opts button:disabled{opacity:.5;cursor:default}
+#card .pick{font-weight:700;color:var(--teal);margin-bottom:8px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips i{font-style:normal;font-weight:700;font-size:15px;padding:6px 11px 3px;border-radius:14px;color:#fff;background:var(--teal)}
+.chips .dn{background:#b53d20}
+.ga{display:grid;gap:9px;margin:4px 0 14px}
+.ga div{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;font-size:15px}
+.ga b{height:10px;border-radius:5px;position:relative;background:linear-gradient(90deg,#d9512f,#ead7ab 50%,#17717a)}
+.ga i{position:absolute;top:-4px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 3px var(--paper)}
+#card .also{border-block:3px double var(--ink);padding:9px 0 4px;margin-bottom:12px;text-align:center}
+#card .also p{margin:4px 0;font-size:18px;font-weight:600;line-height:1.2}
+#card .lg li{align-items:flex-start}#card .lg small{flex:none;font-size:14px}
 </style></head><body>
 <div id="hud" hidden>
 <div><b id="cash">$0</b><small id="dayl">Day 1</small></div>
@@ -138,7 +160,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <div id="grain" aria-hidden="true"></div>
 <div id="say" role="status"></div>
 <div id="title"><div><h1>Meridian Field</h1><p>Crossroads of the Atlantic, 1958</p></div>
-<div><button class="go" id="play">Open the airport</button><div class="pair"><button class="alt" id="pass" hidden>Passport</button><button class="alt" id="set">Settings</button></div><p id="inst" hidden></p><p id="cr">© 2026 Nathan Brown, Croftware</p></div></div>
+<div><button class="go" id="play">Open the airport</button><div class="pair"><button class="alt" id="book" hidden>Logbook</button><button class="alt" id="pass" hidden>Passport</button><button class="alt" id="set">Settings</button></div><p id="inst" hidden></p><p id="cr">© 2026 Nathan Brown, Croftware</p></div></div>
 <div id="sheet" hidden><div id="card" role="dialog" aria-modal="true"></div></div>
 </div>
 <script>
@@ -155,7 +177,7 @@ const CITIES=['New York','London','Paris','Lisbon','Copenhagen','Havana','Reykja
 /* kind: name, passengers, length scale */
 const KIND={dak:['Twin Skyliner',2,.84],con:['Super Stella',3,1],str:['Skyliner Deluxe',4,1.02],jet:['Starjet',5,1.08]};
 const DAYS=[
-['Opening day','The ribbon is cut and the terrazzo is still wet. Four flights are due before supper.',{n:4,gap:17}],
+['Opening day','The ribbon is cut and the terrazzo is still wet. The first flights are due before supper.',{n:4,gap:17}],
 ['The Madison Avenue set','A party of advertising men is bound for London. They will want martinis, and they will want them now.',{n:6,gap:13,mail:1}],
 ['A star in transit','A film star is changing planes here. She expects champagne, and she tips accordingly.',{n:7,gap:12,vip:1}],
 ['Fog on the banks','Sea fog has rolled in. Approaches are slow, so clear your landings early.',{n:7,gap:12,fog:1,mail:1}],
@@ -180,15 +202,15 @@ const UPS=[
 ['first','First-class cabins',['Every flight pays 25% more'],[2000]]];
 /* one telegram a day from head office: text, test, progress */
 const GOALS=[
-[()=>`Serve ${6+day} passengers promptly, while the ring is still mostly full`,()=>D.prompt>=6+day,()=>`${D.prompt} of ${6+day}`],
-[()=>`Take $${150+Math.min(day,12)*50} in the lounge`,()=>D.lounge>=150+Math.min(day,12)*50,()=>`$${D.lounge}`],
+[()=>`Serve ${4+Math.ceil(day*.6)} passengers promptly, while the ring is still mostly full`,()=>D.prompt>=4+Math.ceil(day*.6),()=>`${D.prompt} of ${4+Math.ceil(day*.6)}`],
+[()=>`Take $${90+Math.min(day,12)*35} in the lounge`,()=>D.lounge>=90+Math.min(day,12)*35,()=>`$${D.lounge}`],
 [()=>`Send ${Math.ceil(D.o.n*.7)} flights away ahead of time`,()=>D.early>=Math.ceil(D.o.n*.7),()=>`${D.early} of ${Math.ceil(D.o.n*.7)}`],
 [()=>`Send ${Math.ceil(D.o.n*.8)} flights in a row away on time`,()=>D.top>=Math.ceil(D.o.n*.8),()=>`best run ${D.top}`]];
 const goal=()=>GOALS[day%4],prize=()=>100+Math.min(day,12)*25;
 
 /* ---------- state ---------- */
 const KEY='meridian-field-1';
-let S={day:0,cash:0,up:{},best:{},snd:1,mus:1,heat:0,mv:6,fv:6,vib:1,pace:'std',calm:0,low:0,grain:1,hints:0},day=0;
+let S={day:0,cash:0,up:{},best:{},snd:1,mus:1,heat:0,mv:6,fv:6,vib:1,pace:'std',calm:0,low:0,grain:1,hints:0,r:{},f:{},log:[],seen:[]},day=0;
 const load=d=>{if(d&&typeof d=='object'&&d.up)S={...S,...d}};
 try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -287,6 +309,8 @@ function plane(c,k,col,x,y,sc,dir=1,o={}){c.save();c.translate(x,y);const d=Math
 function icon(c,n,x,y,r,f=C.ink){c.save();c.translate(x,y);c.scale(r/12,r/12);c.fillStyle=c.strokeStyle=f;c.lineWidth=2;c.lineCap=c.lineJoin='round';const l=(...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)i?c.lineTo(p[i],p[i+1]):c.moveTo(p[0],p[1]);c.stroke()};
  if(n=='land'||n=='take'){c.rotate(n=='land'?.45:-.45);poly(c,[-9,-1,-11,-6,-8,-6,-5,-2,1,-2,-3,-8,0,-8,6,-2,10,-1.5,11,.5,9,1.5,-8,1.5],f);c.rotate(n=='land'?-.45:.45);l(-8,9,8,9)}
  if(n=='fuel'){rr(c,-7,-8,9,16,1.5,f);box(c,-5,-6,5,4,C.paper);l(-9,8.5,4,8.5);l(4,-6,7,-3,7,5);ci(c,7,5,1.5,f)}
+ if(n=='quick'){c.beginPath();c.arc(0,1.500,8,0,TAU);c.stroke();l(0,1.500,0,-3);l(0,1.500,3.500,3.500);l(0,-7,0,-10);l(-3,-10.500,3,-10.500)}
+ if(n=='grand'){c.beginPath();c.arc(0,5,8,Math.PI,0);c.fill();l(-10,7.500,10,7.500);star4(c,0,-7,5,f)}
  if(n=='bags'){rr(c,-8,-4,16,11,2,f);c.beginPath();c.arc(0,-4,3.5,Math.PI,0);c.stroke();box(c,-5,-4,1.6,11,C.paper);box(c,3.4,-4,1.6,11,C.paper)}
  if(n=='meal'){c.beginPath();c.arc(0,4,8,Math.PI,0);c.fill();l(-10,6.5,10,6.5);ci(c,0,-6,1.8,f)}
  if(n=='board'){c.rotate(-.25);rr(c,-9,-5,18,10,1.5,f);c.setLineDash([1.5,2.5]);c.strokeStyle=C.paper;c.lineWidth=1.2;l(3.5,-4,3.5,4);c.setLineDash([]);box(c,-6,-2,6,1.4,C.paper);box(c,-6,1,4,1.4,C.paper)}
@@ -302,7 +326,7 @@ function icon(c,n,x,y,r,f=C.ink){c.save();c.translate(x,y);c.scale(r/12,r/12);c.
 const SK=['#f0c4a0','#d29a70','#8f5b3b','#e6b48c','#6e4329'],SUIT=['#3a4350','#22405a','#6b5a45','#4c5a52','#7d6a4e','#2c3036'],DRS=['#d9512f','#17717a','#d79a2b','#8c2f45','#a9cbd3','#e79a83','#54713f','#28486f'],HAIR=['#2a1912','#5e3420','#b9803a','#171519','#a4482a'];
 const look=()=>{const f=R()<.5;return{f,sk:pick(SK),co:pick(f?DRS:SUIT),c2:pick(DRS),h:pick(HAIR),ht:R()<.6,v:R()*4|0}};
 function person(c,p,x,y,z,sit){const k=p.look,walk=!sit&&p.mv,b=walk?Math.sin(p.ph*9):0,sd=dk(k.co,.3),sk=k.sk,sk2=dk(k.sk,.18);c.save();c.translate(x,y);if(!sit)el(c,3,0,11,2.600,'#0c1d2a38');c.scale(z*(p.dir||1),z);c.lineCap=c.lineJoin='round';
- const up=sit?18:-Math.abs(b)*1.2,A=(...q)=>ln(c,q,k.f?2.300:3.400,k.f?(k.crew?k.co:sk):k.co);
+ const up=sit?18:-Math.abs(b)*1.2,A=(...q)=>ln(c,q,k.f?2.300:3.400,k.f?(k.crew||k.ovr?k.co:sk):k.co);
  const hand=(X,Y)=>ci(c,X,Y,1.600,k.f&&(k.ht||k.crew)?C.paper:sk);
  /* legs */
  if(sit){if(k.f){ln(c,[3,-9,-1.500,-1],2.200,sk2);ln(c,[4,-10,9,-3],2.400,sk);poly(c,[7.500,-4,13.500,-3,9,-1],k.c2);poly(c,[-3,-1.500,3,.5,-3,.6],dk(k.c2))}
@@ -312,16 +336,17 @@ function person(c,p,x,y,z,sit){const k=p.look,walk=!sit&&p.mv,b=walk?Math.sin(p.
  c.translate(0,up);
  if(k.f){const pen=k.crew||k.v%2;/* far arm */if(!sit)A(-4.600,-46,-7-b*2,-39,-6+b*3,-32);else A(-4.600,-46,-8,-38,-3,-32);hand(sit?-3:-6+b*3,-32);
   if(sit){pth(c,'M-4,-37C-8,-34 -9,-29 -6,-26.500L9,-26C13,-28 11,-32 4,-37Z',k.co);pth(c,'M0,-37C4,-34 6,-29 5,-26.200L9,-26C13,-28 11,-32 4,-37Z',sd)}
+  else if(k.ovr){pth(c,'M-4,-38C-6,-34 -6.400,-30 -6,-26L-5,-3L-.7,-3L0,-23L.7,-3L5,-3L6,-26C6.400,-30 6,-34 4,-38Z',k.co);pth(c,'M1.500,-38L3,-26L2.500,-3L5,-3L6,-26C6.400,-30 6,-34 4,-38Z',sd)}
   else if(pen){pth(c,'M-3.600,-38C-6.500,-33 -5.800,-26 -4.200,-17L4.200,-17C5.800,-26 6.500,-33 3.600,-38Z',k.co);pth(c,'M1.500,-38C3.500,-32 3,-24 2,-17L4.200,-17C5.800,-26 6.500,-33 3.600,-38Z',sd)}
   else{const w=b*1.500;pth(c,`M-3.400,-38C-7,-33 -11,-25 -12,-18.500Q0,-14 ${12+w},-18.500C11,-25 7,-33 3.400,-38Z`,k.co);pth(c,`M1,-38C4,-31 6,-24 6,-16.500Q10,-17 ${12+w},-18.500C11,-25 7,-33 3.400,-38Z`,sd);ln(c,[-2,-37,-6,-17.500],.6,sd);ln(c,[0,-37,0,-16.500],.6,sd)}
   pth(c,'M-5.200,-48Q0,-50 5.200,-48L3.500,-37L-3.500,-37Z',k.co);pth(c,'M1.500,-49L5.200,-48L3.500,-37L1.200,-37Z',sd);box(c,-3.600,-38.300,7.200,1.500,p.vip?'#e9b83f':k.crew?'#f2ead6':k.v>1?C.paper:sd);
-  rr(c,-1.300,-52,2.600,4.500,1,sk2);if(k.crew){poly(c,[-2,-49,2.400,-49,.4,-43.500],C.paper);star4(c,-3,-45,1.400,'#e9b83f')}else{poly(c,[-2.600,-49,2.800,-49,.1,-45],sk);if(k.v!=1)for(let i=-2;i<3;i++)ci(c,i*.95,-47.600+Math.abs(i)*-.5,.65,'#fffdf2')}
+  rr(c,-1.300,-52,2.600,4.500,1,sk2);if(k.crew){poly(c,[-2,-49,2.400,-49,.4,-43.500],C.paper);star4(c,-3,-45,1.400,'#e9b83f')}else if(k.ovr){poly(c,[-3,-49.500,3,-49.500,.2,-44.500],'#fbf8ee');poly(c,[-1.300,-49.500,1.500,-49.500,.1,-46.500],sk);rr(c,-4,-44.500,3,3,.5,sd);ln(c,[.2,-44,.2,-38],.5,sd)}else{poly(c,[-2.600,-49,2.800,-49,.1,-45],sk);if(k.v!=1)for(let i=-2;i<3;i++)ci(c,i*.95,-47.600+Math.abs(i)*-.5,.65,'#fffdf2')}
   if(p.vip)pth(c,'M-7.500,-47C-7,-51 -2,-50 0,-47C2,-50 7,-51 7.500,-47C8,-42 5,-41 4,-44C2,-46 -2,-46 -4,-44C-5,-41 -8,-42 -7.500,-47Z','#fbf3e2');
   /* hair and face */
   if(k.v==0||k.crew)pth(c,'M-4.800,-54C-6,-61 3,-63 4.600,-57C5,-53 4.500,-51 5.500,-49.500C2,-49 -3,-49 -6,-50C-4.500,-51 -4.600,-52 -4.800,-54Z',k.h);else if(k.v==1)pth(c,'M-4.600,-53C-6.500,-64 -3,-68 1,-67C5,-66 5.500,-60 4.200,-54Z',k.h);else{el(c,-.4,-57,5,5.200,k.h);ci(c,-4.600,-54.500,2.400,k.h)}
   pth(c,'M-2.600,-57C-2.900,-53 -1.500,-50.300 .9,-50.300C3.300,-50.300 4.300,-53.500 4,-57C2,-59.500 -1,-59.500 -2.600,-57Z',sk);pth(c,'M-3,-56C-2,-59 1,-60 4.400,-57.500C3,-61.500 -2,-61 -3,-56Z',k.h);box(c,1.700,-52.700,1.500,.8,'#b3271e');
   if(p.vip)pth(c,'M-1.800,-56.500L4.900,-57L4.200,-54.300Q2.500,-53.600 1.700,-55.200Q.5,-53.800 -1.200,-54.600Z','#14181c');else{box(c,.2,-55.600,.9,.8,'#201612');box(c,2.600,-55.600,.9,.8,'#201612')}
-  if(k.crew){pth(c,'M-4.300,-58.600L3.600,-60.200L3,-64Q-1,-65 -4.600,-62.500Z',k.co);star4(c,1.500,-61.500,1.300,'#e9b83f')}else if(k.ht&&k.v!=1&&!p.vip){pth(c,'M-4.800,-58.500Q0,-61.500 4.200,-59.500L3.800,-63Q-1,-64.500 -4.800,-62.500Z',k.co);box(c,-4.700,-60.200,1,2,C.paper)}
+  if(k.crew){pth(c,'M-4.300,-58.600L3.600,-60.200L3,-64Q-1,-65 -4.600,-62.500Z',k.co);star4(c,1.500,-61.500,1.300,'#e9b83f')}else if(k.ovr){pth(c,'M-4.900,-57C-4.600,-62.500 2,-63 4.600,-58.500L4.300,-57.200C2,-60 -2,-59.800 -4.900,-55.500Z',C.coral);poly(c,[-4.500,-57,-8,-59,-7.200,-55.500],C.coral)}else if(k.ht&&k.v!=1&&!p.vip){pth(c,'M-4.800,-58.500Q0,-61.500 4.200,-59.500L3.800,-63Q-1,-64.500 -4.800,-62.500Z',k.co);box(c,-4.700,-60.200,1,2,C.paper)}
   /* near arm */if(sit&&!p.want){A(4.600,-46,8,-39,5,-42);hand(5,-42);glass(c,5.500,-43)}else{A(4.600,-46,7.500+b*2,-39,6-b*3,-32);hand(6-b*3,-32);if(p.bag||k.crew){const X=6-b*3;c.strokeStyle='#3a2018';c.lineWidth=.9;c.beginPath();c.arc(X,-29.500,2.600,Math.PI,0);c.stroke();rr(c,X-4,-29,8,6,1.200,k.crew?'#16283c':k.c2);box(c,X-.7,-28,1.400,1,'#e9b83f')}}}
  else{/* far arm */if(sit)A(-6,-46,-9,-38,-4,-32);else A(-6,-46,-7.500-b*2.500,-38,-6.500+b*4,-30.500);hand(sit?-4:-6.500+b*4,-29.500);
   if(sit){rr(c,-7.500,-32,7,6.500,3,sd);rr(c,1.500,-32,8,6.500,3,lt_(k.co,.08))}
@@ -476,14 +501,190 @@ function travel(c,w,h,i){const g0=h*.84,sk=[['#4fa6bd','#fbdca8'],['#7fb7cf','#f
  plane(c,i==5||i==9?'jet':i==1||i==7?'str':'con',['#d9512f','#26496f','#17717a','#d9512f','#d9512f','#17717a','#c2442a','#d9512f','#26496f','#d9512f'][i],w*(i==4||i==1||i==9?.66:i==8?.5:.6),h*(i==5||i==6?.2:.24),w/360*.86,1,{tilt:-.1,prop:1,big:1,lit:i==4||i==9});
  c.fillStyle='#fffaf0';c.strokeStyle='#0c1d2acc';c.lineJoin='round';c.lineWidth=5;c.font='40px Yellowtail,cursive';c.textAlign='left';c.strokeText(DEST[i],16,h-15);c.fillText(DEST[i],16,h-15)}
 
+/* ---------- the story: people, plans, dilemmas ----------
+   effects: g glamour, c crew, h head office (standing), $ money, f facts remembered, m changes for today only
+   an option is [label, hint, what happens, effects, line for the Gazette, shown only if] ; text may be a function of the facts */
+const WHO={
+odette:['Odette Marchand, lounge manager',{f:1,sk:SK[3],co:'#17717a',c2:'#1c2c40',h:HAIR[0],ht:1,v:1}],
+tom:['Captain Tom Hargreave',CAPT],
+sal:['Sal Benedetto, barman',{f:0,sk:SK[1],co:'#f2ead6',c2:'#14181c',h:'#171519',ht:0,v:2}],
+ines:['Ines Duarte, ground crew chief',{f:1,sk:SK[1],co:'#3f7484',c2:'#5a2f1c',h:HAIR[0],ht:0,v:3,ovr:1}],
+pruitt:['Mr Pruitt, head office',{f:0,sk:SK[0],co:'#2c3036',c2:'#8c2f45',h:'#8a8078',ht:1,v:3}],
+vivian:['Vivian Vale, film star',{f:1,sk:SK[0],co:'#d9512f',c2:'#e0a63a',h:'#e2b65a',ht:0,v:2},1],
+dolan:['Rex Dolan, her manager',{f:0,sk:SK[0],co:'#7d6a4e',c2:'#d9512f',h:HAIR[2],ht:0,v:0}],
+krall:['Mr Krall, who travels in lamps',{f:0,sk:SK[3],co:'#3a4350',c2:'#3a4350',h:'#171519',ht:1,v:1}],
+nell:['Nell Byrne of the Gazette',{f:1,sk:SK[0],co:'#54713f',c2:'#7a4526',h:HAIR[4],ht:1,v:0}],
+duchess:['The Duchess of Aldermere',{f:1,sk:SK[0],co:'#8c2f45',c2:'#e0a63a',h:'#d8d2c8',ht:1,v:2}],
+teddy:['Teddy, aged about ten',{f:0,sk:SK[0],co:'#8c5a34',c2:'#fbf8ee',h:HAIR[1],ht:0,v:2,kid:1}],
+lyle:['Roger Lyle of Lyle and Banks',{f:0,sk:SK[0],co:'#22405a',c2:'#5bb5b0',h:HAIR[0],ht:0,v:1}],
+jet:['Captain Reyes, Starjet',{...CAPT,sk:SK[2],h:'#171519'}],
+guest:['A passenger',{f:0,sk:SK[2],co:'#4c5a52',c2:'#e0a63a',h:HAIR[3],ht:1,v:0}],
+lady:['A passenger',{f:1,sk:SK[2],co:'#28486f',c2:'#e0a63a',h:HAIR[3],ht:1,v:2}]};
+
+/* the first ten days, two scenes each */
+const TALE=[
+[{t:'What are we for?',bg:'office',who:['pruitt'],b:'The telephone. It is Mr Pruitt, who signs the cheques. “Every airport has fuel. In a sentence, what will people remember about Meridian Field?”',o:[
+ ['“That we were never late.”','','“Punctuality,” he says, as another man might say “champagne”. You hear him write it down.',{h:2,c:-1,f:{motto:'time'}},'Meridian promises to run on time'],
+ ['“That they were sorry to leave.”','','A pause. “Sentiment,” says Mr Pruitt, but Odette, listening at the door, is beaming.',{g:2,h:-1,f:{motto:'style'}},'Meridian promises to be unforgettable'],
+ ['“The people who work here.”','','By teatime the whole apron has heard. Ines paints the crew’s names on the bowser.',{c:2,h:-1,f:{motto:'crew'}},'Meridian puts its people first']]}],
+[{t:'A line to hang a poster on',bg:'lounge',who:['lyle'],b:'“I sell soap, mostly,” says Roger Lyle, on his third martini. “Let me sell this place instead. No fee. You choose the line.”',o:[
+ ['“The world stops here.”','','He writes it on a napkin. “Grand,” he says. “Slightly untrue. Perfect.”',{h:1,g:1,f:{line:'The world stops here.'}},'“The world stops here,” say new posters'],
+ ['“Go by way of somewhere.”','','He looks out at the pines for a while. “That one I might mean,” he says.',{g:2,h:-1,f:{line:'Go by way of somewhere.'}},'“Go by way of somewhere,” urges poster'],
+ ['“Ask for Sal.”','','Sal pretends to polish the same glass for ten minutes.',{c:2,g:-1,f:{line:'Ask for Sal.'}},'Mystery poster reads simply “Ask for Sal”']]},
+ {t:'A letter for Odette',bg:'apron',who:['tom'],b:'Captain Hargreave is due out in six minutes and has gone rather pink. “Could somebody give this to Miss Marchand? It isn’t urgent. That is, it is, but not officially.”',o:[
+ ['Deliver it yourself','','Odette reads it twice, folds it very small and is charming to absolutely everybody all afternoon.',{g:1,f:{tom:'sent'},m:{tip:1.15}},'Lounge manager in unusually good spirits'],
+ ['Leave it with Sal','','Sal puts it somewhere safe. That is the trouble with Sal and safe places.',{f:{tom:'lost'}},'Captain seen checking his pigeonhole, twice'],
+ ['“Tell her yourself, Tom.”','','He crosses the lounge like a man walking out on a wing. You cannot hear, but she laughs, and not unkindly.',{c:1,h:-1,f:{tom:'asked'}},'Captain leaves five minutes late, smiling']]}],
+[{t:'Miss Vale requires privacy',bg:'lounge',who:['dolan','vivian'],b:'Rex Dolan talks over his client’s head. “Miss Vale can’t sit with the public. Clear the lounge.” Miss Vale studies the ceiling, which she has evidently done before.',o:[
+ ['Clear the lounge','','Forty people finish their drinks on the apron. Dolan is satisfied. Miss Vale eats an olive alone.',{g:-1,h:1,$:150,f:{viv:'cleared'},m:{pat:.85}},'Public turned out for film star'],
+ ['Rope off the corner by the piano','','Velvet rope, two chairs, a good lamp. Everyone can look and nobody can bother her.',{g:1,c:-1,f:{viv:'rope'}},'Film star takes corner seat, looks divine'],
+ ['Ask Miss Vale what she’d like','','“To play cards,” she says at once. She takes eleven dollars off a priest and is happier than in any of her films.',{g:2,h:-1,f:{viv:'friend'}},'Film star fleeces clergyman at gin rummy']]},
+ {t:'The Blue Meridian is gone',bg:'lounge',who:['vivian','odette'],b:'A sapphire the size of a quail’s egg, vanished between the aircraft and the bar. The case is still locked. It is also empty.',o:[
+ ['Lock the doors and search everyone','','You find two flasks, a ferret and no sapphire. People will talk about it, not fondly.',{g:-2,h:1,f:{gem:'search'},m:{pat:.8}},'All searched in jewel sensation; ferret found'],
+ ['Keep it quiet and ask Odette','','“I carried that case in,” Odette says slowly. “I remember thinking how light it was.”',{f:{gem:'quiet',c1:1}},'Film star departs early, says little'],
+ ['Give Nell Byrne the story','','It is on every breakfast table by morning. Nell owes you a favour and says she always pays.',{g:2,h:-1,f:{gem:'press',nell:1}},'STAR’S SAPPHIRE VANISHES AT MERIDIAN']]}],
+[{t:'One gap in the fog',bg:'tower',who:['odette'],b:'Two voices on the radio and one hole in the weather. Captain Hargreave has twenty passengers and little fuel. A freighter behind him has polio vaccine for St Brendan’s.',o:[
+ ['Bring Hargreave in first','','He lands by the sound of the surf. The freighter circles for forty minutes and gets down at dusk, just.',{c:2,g:-1,f:{fog:'tom'}},'Fog: all down safely, one only just'],
+ ['Bring the vaccine in first','','“Quite right,” says Hargreave, and turns to look for Shannon on a teaspoon of fuel. He makes it. He does not joke about it.',{g:1,h:1,c:-2,f:{fog:'vac'}},'Vaccine reaches St Brendan’s through the fog'],
+ ['Light flares down the runway for both','Costs $150','Ines and nine others stand out in the wet with flares, and two aircraft come down a street of fire.',{$:-150,c:2,f:{fog:'both'}},'Flare path brings two home']]},
+ {t:'Something in the mail',bg:'apron',who:['ines','teddy'],b:'Ines lifts a mail sack and it sneezes. Inside is a boy with a sandwich and an address in Boston. “I’m not lost,” says Teddy. “I’m posted.”',o:[
+ ['Send him home on the next flight','','He shakes hands all round, very formally, and looks out of the window until you cannot see him.',{h:1,f:{ted:'home'}},'Boy returned to sender'],
+ ['Let him ride on to Boston','','You pay the postage out of petty cash. Three weeks later a card arrives: his father, a kite, both grinning.',{g:1,h:-1,$:-20,f:{ted:'boston'}},'Boy, 10, delivered by airmail'],
+ ['Give him a broom and a bunk for now','','His aunt says he may stay till spring. Within a day he knows where everything is kept, including things nobody could find.',{c:1,h:-1,f:{ted:'kept'}},'Airport acquires small assistant']]}],
+[{t:'The man who counts his steps',bg:'lounge',who:['krall'],b:'Mr Krall says he travels in lamps. He has changed planes here four times and never bought or sold one. Tonight he was seen pacing the runway, counting.',o:[
+ ['Send him a drink, on the house','','He raises the glass, surprised. “Nobody does that,” he says, and later, to Sal: “I measure runways, for people who are choosing one.”',{f:{krall:'friend',c3:1}},'Quiet gentleman tips handsomely'],
+ ['Ask him straight out','','“Survey work,” he says, closing the notebook. “I’d be obliged if you’d forget it.” He is not a thief, you think. He is a clerk with a secret.',{f:{krall:'asked',c3:1}},'Runway declared “about the usual length”'],
+ ['Have Ines follow him','','She brings back a page of his notebook: numbers, arrows, the word SHORT underlined. He finds it missing by midnight.',{h:-1,f:{krall:'followed'}},'Passenger complains of missing page']]},
+ {t:'Fourteen hours',bg:'apron',who:['ines'],b:'“They’ve been on since six,” says Ines. “They’ll do it, because you asked. I’d like you to notice, that’s all.”',o:[
+ ['Pay double time','Costs $200','She doesn’t say thank you. She says “Right,” and the bowsers move like dancers.',{$:-200,c:2,m:{job:1.25}},'Night crew “properly paid”, says night crew'],
+ ['Put on overalls and join them','Slower today','You are not good at it. Nobody will ever let you forget the business with the hose. They adore you.',{c:2,h:-1,m:{job:.8}},'Manager soaked in hose incident'],
+ ['Promise to sort it out next month','','“Next month,” Ines agrees, and writes the date on the wall in chalk.',{c:-2,f:{chalk:1}},'']]}],
+[{t:'“We shan’t need to stop”',bg:'apron',who:['jet','pruitt'],b:'Captain Reyes is proud of her Starjet and means no harm. “Next year’s model has the range. New York to Paris in one hop. Lovely spot, this. Shame, really.” Mr Pruitt says nothing at all.',o:[
+ ['Lengthen the runway for bigger jets','Costs $400','Concrete by Friday. If jets must come, let them find room to land.',{$:-400,h:2,g:-1,f:{plan:'jet'}},'Bulldozers sighted at end of runway'],
+ ['Make the lounge worth stopping for','Costs $300','Odette orders orchids. Sal orders something from Cuba and won’t say what.',{$:-300,g:2,h:-1,f:{plan:'lounge'}},'Orchids arrive by the crate'],
+ ['Tell the staff the truth','','You say it plainly in the hangar. Nobody speaks. Then Ines says, “Well, we’re not dead yet,” and they go back to work.',{c:2,h:-2,f:{plan:'staff'}},'Is the age of the stopover ending?']]},
+ {t:'A telegram for Mr Dolan',bg:'wire',who:['odette'],b:'It came unsealed, for Rex Dolan, passing through again tonight. From where you’re standing it seems to say POLICY ON STONE CONFIRMED. The rest is under Odette’s thumb.',o:[
+ ['Read it','','POLICY ON STONE CONFIRMED EFFECTIVE TUESDAY. The sapphire vanished on the Wednesday. You copy it out and feel slightly grubby.',{h:-1,f:{c2:1}},''],
+ ['Deliver it unread','','Dolan snatches it. Miss Vale notices your discretion, and says so to several people who matter.',{g:2},'Telegram office praised for discretion'],
+ ['Hand it over and watch his face','','He reads it, looks at the exit and then, too late, remembers to look sad.',{f:{c4:1}},'']]}],
+[{t:'Snowed in',bg:'snow',who:['odette','sal'],b:'Nothing will leave before morning. There are sixty people in the lounge, dinner for thirty and one piano.',o:[
+ ['Open the kitchen and strike up the band','Costs $180','By midnight a bishop is dancing with a boxer. Four people will name children after this airport.',{$:-180,g:2,h:-1},'Snowbound passengers beg to stay longer'],
+ ['Share it out equally','','Half a cutlet each. You eat last and everyone sees it.',{c:2,g:-1},'Half a cutlet, wholly fair'],
+ ['Charge hotel rates','Earns $300','They pay. They have no choice, which is what they’ll remember.',{$:300,g:-2,h:1},'Snowbound passengers “fleeced”']]},
+ {t:'The plough won’t start',bg:'snow',who:['ines'],b:'“Frozen solid,” says Ines, and kicks it. The runway is going white.',o:[
+ ['Ask Teddy','','“The spare key’s in the biscuit tin,” says Teddy, “and you have to talk nicely to the choke.” It starts first time.',{c:1,m:{plough:.4}},'Boy, 10, saves airport',f=>f.ted=='kept'],
+ ['Borrow the brigade’s fire engine','','It clears snow beautifully and floods the car park. By dawn there is a skating rink, and you charge a nickel.',{$:60,g:1,h:-1},'Airport opens skating rink'],
+ ['Hand out shovels to everybody','','Bankers, nuns and Captain Hargreave dig in a line. It takes an hour. They cheer the first take-off as if they’d built it.',{c:1,g:-1,m:{job:.9}},'Bankers dig for their supper']]}],
+[{t:'Tom has a ring',bg:'lounge',who:['tom'],b:f=>(f.tom=='lost'?'Sal has found the letter. It was behind the gin. ':f.tom=='sent'?'She wrote back, every week, on airport paper. ':'He has asked her to supper nine times now, and kept count. ')+'Captain Hargreave turns a small box over and over. “I can land in fog,” he says. “I can’t do this.”',o:[
+ ['Give him the loudspeaker','','“This is, ah, a passenger announcement.” The whole lounge goes quiet. So does Odette. Then she nods, and Sal opens everything.',{g:2,h:-1,f:{wed:'pa'},m:{tip:1.25}},'“Flight 1 to matrimony, now boarding”'],
+ ['Send Odette up on his next flight','','He asks her at nine thousand feet, with the sun coming up twice. She says yes over the Atlantic, which belongs to nobody.',{c:1,f:{wed:'air'},m:{pat:.9}},'Lounge manager takes first day off in years'],
+ ['“Be sure what you’re asking her to give up.”','','He thinks about it honestly. That evening they talk until the lamps go out. They decide together, and tell nobody yet.',{h:1,f:{wed:'slow'}},'']]},
+ {t:'An offer from Shannon',bg:'lounge',who:['sal'],b:'“They’re offering double,” says Sal, polishing a clean glass. “And a bar with a view of something other than Ines.”',o:[
+ ['Match it','Costs $250','“You didn’t even haggle,” he says, disappointed and very pleased.',{$:-250,c:1,f:{sal:'stay'}},'Barman stays put'],
+ ['Name a cocktail after him','','“The Benedetto,” he says. “Gin, vermouth, regret.” He tears up the letter. Vanity is cheaper than wages.',{g:1,f:{sal:'stay'},m:{tip:1.2}},'New cocktail “mostly gin”'],
+ ['Wish him well','','He leaves his white jacket on the hook. The new man is perfectly good. That is what’s wrong with him.',{h:1,c:-1,f:{sal:'gone'},m:{tip:.85}},'Sal pours his last at Meridian']]}],
+[{t:'Her Grace would rather not',bg:'apron',who:['duchess'],b:'The red carpet is down, the band is ready and the Duchess of Aldermere is hiding behind a bowser. “Eleven bouquets this week,” she says. “I beg you. Anything else.”',o:[
+ ['Proceed with the ceremony','','She does it superbly. As she boards she gives you the twelfth bouquet back.',{h:2,g:-1},'Her Grace receives bouquet graciously'],
+ ['Let Ines show her the engines','','She comes back with oil to the elbow, having mended something. “My husband,” she tells Ines, “must never know I’m good at this.”',{c:2,h:-1,f:{duch:1}},'Duchess “inspects” engine for two hours'],
+ ['Tea in the kitchen with the cat','','Stowaway sits on the ermine. She stays an hour and tells one very rude story about a viscount.',{g:2,h:-1,f:{duch:1}},'Royal lap occupied by cat']]},
+ {t:'Who took the Blue Meridian?',bg:'lounge',who:['dolan','krall'],b:f=>'By chance, everyone is in one room at last: Dolan, Krall, '+(f.sal=='gone'?'the new barman':'Sal')+' and an insurance man with a cheque to sign. '+(CLUE(f).length?'You know this much: '+CLUE(f).join('; ')+'.':'You have no evidence at all, only a feeling.'),o:[
+ ['Rex Dolan','He managed her, and the stone',f=>CLUE(f).length>(f.c3?1:0)?'You lay it out, one fact at a time. The stone is in the heel of his left shoe. Miss Vale walks over, takes it, and dismisses him in one word.':'“Prove it,” says Dolan, and you can’t. But the insurance man puts his pen away. The stone turns up next day in a hangar, wrapped in Dolan’s handkerchief.',f=>CLUE(f).length>(f.c3?1:0)?{g:2,h:2,$:500,f:{solve:'yes'}}:{g:1,f:{solve:'half'}},f=>CLUE(f).length>(f.c3?1:0)?'SAPPHIRE FOUND IN SHOE':'Sapphire returned; nobody says how'],
+ ['Mr Krall','Always here, never selling lamps','He empties his pockets: a tape measure, a slide rule, a photograph of a runway. He is a surveyor. In the confusion, Dolan cashes his cheque.',{g:-1,h:-2,f:{solve:'krall',krall:'accused'}},'Innocent surveyor accused'],
+ ['Say nothing','','The cheque is signed. Miss Vale looks at you for a moment longer than is comfortable, and boards.',{h:1,f:{solve:'no'}},'']]}],
+[{t:'The future of Meridian Field',bg:'office',who:['pruitt'],b:'Mr Pruitt has come in person. He puts his hat on your desk. “The jets will not need you. I have to tell the board something by tonight. What do I tell them?”',o:[
+ ['“Give us the big jets.”','Rests on your standing with head office',()=>'“A gateway,” he says. “New York, Paris and Meridian Field.” He picks up the telephone and closes the door.',{f:{fut:'jet'}},'Board sits late over Meridian’s future'],
+ ['“They’ll stop because they want to.”','Rests on your glamour',()=>'He looks through the glass at the lounge: the lamps, the music, somebody laughing. “I missed a connection here once,” he says. “I’ve never minded less.”',{f:{fut:'lounge'}},'Board sits late over Meridian’s future'],
+ ['“Sell it to the people who run it.”','Rests on your crew',()=>'“To the staff?” You open the door. They are all there, pretending not to listen. Ines is holding a biscuit tin full of money.',{f:{fut:'staff'}},'Board sits late over Meridian’s future']]},
+ {t:'The last Super Stella',bg:'apron',who:['tom','ines'],b:'It is the old propliner’s final flight, and Captain Hargreave’s. “I’d like to bring her round once more,” he says. “Low. It’s against every rule we have.”',o:[
+ ['“Then I didn’t hear you ask.”','','Four engines, forty feet up, straight down the runway with every light on. Grown men salute a machine.',{c:2,h:-2,f:{last:'low'}},'Low pass “definitely did not happen”'],
+ ['“By the book, Tom.”','','He flies the most perfect ordinary take-off you have ever seen. That was the tribute.',{h:1,f:{last:'book'}},'Super Stella departs on time, for ever'],
+ ['Go with him','','You sit on the jump seat and see it whole for the first time: one runway, one lit window, the dark all round it. You built that.',{c:1,h:-1,f:{last:'ride'}},'Manager briefly missing at 9,000 feet']]}]];
+const CLUE=f=>[f.c1&&'the case was light before the theft',f.c2&&'the stone was insured the day before it vanished',f.c4&&'Dolan was pleased when the policy came through',f.c3&&'Krall is a surveyor, not a lamp salesman',f.nell&&f.gem=='press'&&'Nell found that Dolan owes money in three cities'].filter(Boolean);
+
+/* self-contained dilemmas, for replays and life after the story */
+const coin=(a,b,x,y)=>({roll:R()<.5?[a,x]:[b,y]});
+const ODD=[
+{t:'Goose',bg:'apron',who:['ines'],b:'A goose has settled on the centre line. It has a look about it. Behind it are three aircraft.',o:[['Wait for it to leave','','It leaves in its own time, which is not yours.',{g:1,m:{pat:.9}},'Goose given right of way'],['Send in the cat','',()=>coin('Stowaway walks out, sits down and stares. The goose reconsiders its whole life.','The goose wins. Stowaway would like it not to be mentioned.',{c:2},{g:1}),0,'Cat meets goose'],['Drive it off with the bowser','','Quick, loud and watched by a party of schoolgirls.',{h:1,g:-1},'Goose evicted']]},
+{t:'Mate in four',bg:'lounge',who:['guest'],b:'Two grandmasters are due on different flights, with the game of the century half finished between them.',o:[['Hold a flight until it ends','','A draw, at dusk. Both men weep. The timetable does too.',{g:2,h:-1,m:{pat:.9}},'Chess delays Lisbon flight'],['Seat them together to London','','They finish somewhere over Ireland. The navigator adjudicates.',{g:1,c:1},'Chess match decided at altitude'],['Call time','','They shake hands coldly, with each other and with you.',{h:2},'Grandmasters depart on schedule']]},
+{t:'A ticket for a double bass',bg:'lounge',who:['lady'],b:'“He doesn’t go in the hold,” says the musician, one arm round the case. “He is from 1740.”',o:[['Give the bass a seat','Costs $60','It gets a blanket and a boiled sweet. That night the band plays for free.',{$:-60,g:2,m:{tip:1.2}},'Double bass travels first class'],['Ask her to play for its fare','','Ten minutes of Bach by the departures door. Nobody boards till it’s over.',{g:1,m:{tip:1.15,pat:.95}},'Concert at Gate 2'],['It goes in the hold','','She rides with it. In the hold. In a fur coat.',{h:1,g:-1},'Musician refuses to be parted']]},
+{t:'Lion, small',bg:'apron',who:['ines','guest'],b:'A crate for the Copenhagen zoo has come open. “He’s only a cub,” says his keeper, from the top of a baggage cart.',o:[['Lure him with the lobster','Costs $80','He eats four and falls asleep on the scales.',{$:-80,c:1},'Lion weighed at Meridian'],['Let the lounge meet him','','He is passed from lap to lap like a hot-water bottle with teeth.',{g:3,h:-1},'Lion “better behaved than most”'],['Clear the apron and be sensible','','Sensible takes twenty minutes and is no fun.',{h:2,m:{job:.9}},'Lion boards without incident']]},
+{t:'Two tickets, one berth',bg:'lounge',who:['lady','guest'],b:'The last sleeper berth to Paris has been sold twice, to a surgeon and to a honeymooner whose wife is already aboard.',o:[['The surgeon','','She operates at nine next morning, rested. She never learns who sat up.',{h:1,g:1},''],['The honeymooner','','He carries his bride’s shoes aboard like a trophy.',{g:2,h:-1},'Honeymoon saved'],['Toss a coin',"",()=>coin('Heads. The surgeon laughs and sleeps in a chair, as surgeons can.','Tails. The groom sits up all night, writing her a poem. It is not good. She keeps it.',{g:1,c:1},{g:2}),0,'Berth settled by coin']]},
+{t:'The cheese',bg:'lounge',who:['odette'],b:'Something in the left-luggage room is alive, or French. Customs would like to know which.',o:[['Declare it','','Customs seize it, regret it and give it back.',{h:2},'Cheese impounded, released'],['Serve it','','Nobody speaks for a minute. Then someone asks if there’s more.',{g:2},'Left luggage “delicious”'],['Send it to Shannon','','A small act of war.',{c:2,h:-1},'Shannon evacuated']]},
+{t:'A gentleman’s wager',bg:'lounge',who:['guest'],b:'“Two hundred dollars,” says the man in the hat, laying it on the bar, “says my flight leaves late. If I’m wrong, it’s yours.”',o:[['Take the bet','Win or lose $200',()=>coin('He misses it himself, hunting for his hat. You didn’t hide it. Stowaway was sitting on it.','He is still in the washroom at the whistle. You suspect practice.',{$:200,c:1},{$:-200}),0,'Wager settled at Meridian'],['Decline, and buy him a drink','','“Wise,” he says, a little sadly.',{g:1,h:1},''],['Bet him he’ll be sorry to go','','He is. He pays up, and comes back in the autumn.',{g:2,$:50},'Gambler loses heart']]},
+{t:'The lights go out',bg:'tower',who:['ines'],b:'One generator, two switches. “Runway or lounge,” says Ines. “Not both.”',o:[['Runway','','The lounge goes to candles, and everyone looks ten years younger.',{h:1,g:1},'Candlelit departures'],['Lounge','','The aircraft circle overhead, admiring how pretty you look.',{g:2,h:-1,m:{pat:.85}},'Lounge lit, runway less so'],['Park every truck with its headlamps on','','Eleven trucks, two rows and a perfect landing down the middle.',{c:3},'Truck headlamps guide flights home']]},
+{t:'An anonymous critic',bg:'lounge',who:['sal'],b:'“Table by the pillar,” Sal murmurs. “Eats one bite of everything and writes it down. That’s the critic from the Times or the loneliest man alive.”',o:[['Send out the best of everything','Costs $120',()=>coin('It’s the critic. “Go hungry,” he writes, “and miss your plane.”','It’s the loneliest man alive. He stays till closing. It was a good evening.',{$:-120,g:3},{$:-120,g:1,c:2}),0,'Man dines well'],['Treat him like anyone else','','He leaves the exact tip and one word on the bill: “Honest.”',{c:1,h:1},'Canapés “honest”'],['Go and sit with him','','You talk about trains. You never do find out.',{g:1,c:1},'']]},
+{t:'A parrot with a past',bg:'lounge',who:['lady'],b:'A parrot in transit has begun to recite what sounds like a safe combination, in the voice of a well-known banker.',o:[['Cover the cage','','It carries on in the dark, more quietly, about somebody called Gloria.',{h:1},'Parrot silenced'],['Sell the lounge tickets','Earns $120','The banker’s wife buys the front row.',{$:120,g:1,h:-1},'Parrot packs them in'],['Telephone the banker','','He thanks you, faintly, and opens an account with the airport.',{h:2},'Bank takes sudden interest in Meridian']]},
+{t:'The dress is in Oslo',bg:'lounge',who:['odette','lady'],b:'The bride is here. The dress is in Oslo. The wedding is in four hours, in Lisbon.',o:[['Ask the passengers to help','','A curtain, a tablecloth, a milliner from Lyon and eleven strangers with pins.',{g:3,m:{tip:1.1}},'Bride wears curtains, looks sensational'],['Send a Skyliner for it','Costs $150','It lands with minutes to spare, dress in the co-pilot’s lap.',{$:-150,c:1,h:1},'Dress flown in, solo'],['Lend her the stewardess’s blues','','She is the smartest bride in Portugal and is asked twice for coffee.',{g:1,c:1},'Bride serves own reception']]},
+{t:'The painter can’t pay',bg:'lounge',who:['guest'],b:'He has no money for his ticket, but he has his brushes. “A picture for a passage,” he offers. The wall by the telephones is rather bare.',o:[['Accept','',()=>coin('Years from now it will be worth more than the runway.','It is a horse, probably. Everyone grows very fond of it.',{g:3},{g:1,c:1}),0,'New picture hangs at Meridian'],['Pay his fare yourself','Costs $70','He paints you anyway, from memory, in the clouds.',{$:-70,g:1,c:1},''],['Rules are rules','','He sketches you at the desk. It isn’t flattering. It is accurate.',{h:2,g:-1},'']]}];
+
+/* one plan each morning */
+const PLANS=[
+['What shall the band play?',[['Bossa nova','Slow and easy: everyone waits longer, spends a little less',{pat:1.25,tip:.92,beat:.62},'bossa nova'],['Swing','Quick and bright: bigger tips, shorter tempers',{tip:1.3,pat:.88,beat:.44},'swing'],['Let Sal choose','He won’t say. The crews like it',{job:1.15,beat:.53},'Sal’s choice']]],
+['What’s for dinner?',[['Lobster thermidor','Costs $90. Grand service pays far more',{grand:1.35},'lobster',{$:-90}],['Chicken supreme','Dependable. Passengers settle in happier',{mood:.12},'chicken'],['Good sandwiches','Every job on the apron is quicker',{job:1.3,grand:.9},'sandwiches']]],
+['How do we meet the weather?',[['Extra hands on the apron','One more crew all day, for $80',{crew:1},'extra hands',{$:-80}],['Warn passengers and pour the brandy','They wait far more patiently',{pat:1.35},'brandy'],['Business as usual','Nerves of steel. Fees up a fifth',{fee:1.2,pat:.92},'nerve']]],
+['Where do you want your best people?',[['Out on the apron','One more crew, a thinner welcome',{crew:1,pat:.88},'all hands outside'],['In the lounge','Patient, generous passengers. Slower trucks',{pat:1.2,tip:1.2,job:.88},'white gloves'],['Give half of them the day off','Slower all round, and they’ll remember it',{job:.85},'a day off',{c:1}]]],
+['What should a ticket cost?',[['Put the fares up','Fees up a third, and they expect more for it',{fee:1.33,pat:.82},'dear seats'],['Leave them alone','Steady',{},'fair fares',{h:1}],['Half price for families','Lower fees, a merry lounge',{fee:.85,tip:1.4,mood:.1},'family fares',{g:1}]]]];
+/* the plan for each day: which question is asked */
+const PLAN=d=>PLANS[[0,0,1,2,3,4,2,1,3,4][d]??d%5];
+
+/* ---------- decisions ---------- */
+const STAND=[['g','Glamour'],['c','Crew'],['h','Head office']];
+const rep=k=>(S.r||{})[k]||0;
+const chips=e=>[...STAND.filter(([k])=>e[k]).map(([k,n])=>[n+' '+(e[k]>0?'+':'−')+Math.abs(e[k]),e[k]>0]),...(e.$?[[(e.$>0?'+$':'−$')+Math.abs(e.$),e.$>0]]:[])].map(([t,up])=>`<i class="${up?'up':'dn'}">${t}</i>`).join('');
+const gauges=()=>`<div class="ga">${STAND.map(([k,n])=>`<div><span>${n}</span><b role="img" aria-label="${rep(k)} out of 10"><i style="left:${50+cl(rep(k),-10,10)*5}%"></i></b></div>`).join('')}</div>`;
+function change(e,real){if(!e)return;if(e.$){S.cash=Math.max(0,S.cash+e.$)}
+ if(real){S.r=S.r||{};S.f=S.f||{};for(const[k]of STAND)if(e[k])S.r[k]=cl(rep(k)+e[k],-10,10);Object.assign(S.f,e.f||{})}
+ if(e.m&&D.mod)for(const k in e.m)D.mod[k]=k=='crew'||k=='mood'?(D.mod[k]||0)+e.m[k]:k=='beat'?e.m[k]:(D.mod[k]??1)*e.m[k]}
+const MOD=k=>D?.mod?.[k]??1;
+const CAP=()=>2+U('crew')+(D?.mod?.crew||0);
+/* the picture at the top of a scene */
+function stageArt(cv,bg,who){const w=360,h=w*.5,q=Math.min(3,(cv.clientWidth||w)*2/w),c=cv.getContext('2d');cv.width=w*q;cv.height=h*q;c.scale(q,q);let night=D?.o?.night;
+ if(bg=='lounge'){const k=w*1.35/L.w;c.drawImage(bgL,-w*.175,-24*k,L.w*k,L.h*k);box(c,0,0,w,h,lg(c,0,0,0,h,'#1a0d0700','#1a0d0766'))}
+ else if(bg=='apron'){sky(c,w,h*.72,.62,night);cloud(c,60,40,1,night?'#33607a':'#fffaf0',night?'#24506a':'#cfe3e2');cloud(c,315,58,.8,night?'#33607a':'#fffaf0',night?'#24506a':'#cfe3e2');for(let i=0;i<40;i++)pine(c,i*10+rnd(i)*8,h*.74,16+rnd(i+3)*16,'#2f5f4e');tower(c,322,h*.74,1.1);box(c,0,h*.74,w,h,lg(c,0,h*.74,0,h,'#b9b19c','#8f866e'));plane(c,day>4&&who[0]=='jet'?'jet':'con',who[0]=='jet'?'#d9512f':'#17717a',150,h*.63,1.55,-1,{gear:1,big:1,lit:night});if(D?.o?.fog)box(c,0,0,w,h,'#e8efe977')}
+ else if(bg=='snow'){sky(c,w,h*.72,.1,0);box(c,0,0,w,h,'#dfeaf088');for(let i=0;i<40;i++)pine(c,i*10+rnd(i)*8,h*.76,18+rnd(i+3)*18,'#4d7a72');box(c,0,h*.75,w,h,lg(c,0,h*.75,0,h,'#ffffff','#dbe7ec'));plane(c,'str','#26496f',210,h*.66,1.3,-1,{gear:1,big:1});for(let i=0;i<90;i++)ci(c,rnd(i)*w,rnd(i+8)*h,1+rnd(i+4)*1.8,'#fff')}
+ else if(bg=='tower'){box(c,0,0,w,h,lg(c,0,0,0,h,'#1a3441','#6f8d95'));if(D?.o?.night)for(let i=0;i<50;i++)ci(c,rnd(i)*w,rnd(i+4)*h*.6,rnd(i+2)+.4,'#fff6da');else for(let i=0;i<7;i++)rrx(c,rnd(i)*w-60,20+i*16,190,13,'#dfe9e866');for(const x of[70,200,330])poly(c,[x-5,0,x+5,0,x-8,h,x-20,h],'#0e1f27');for(let i=0;i<9;i++){glow(c,130+i*22,96+i*2,9,'#ffd98a99')}pth(c,`M0,${h-46}L${w},${h-56}L${w},${h}L0,${h}Z`,'#12262e');ci(c,82,h-22,34,'#c98f2e');ci(c,82,h-22,31,'#0b3a3c');for(const r of[10,20,30]){c.strokeStyle='#5bd0b077';c.lineWidth=1;c.beginPath();c.arc(82,h-22,r,0,TAU);c.stroke()}poly(c,[82,h-22,106,h-41,111,h-31],'#7ff0c866');ci(c,98,h-33,2.5,'#c8ffe8');ci(c,70,h-34,2.5,'#c8ffe8');for(let i=0;i<8;i++){ci(c,140+i*14,h-26,4,i%3?'#e0a63a':'#d9512f');ci(c,139+i*14,h-27,1.4,'#fff8')}}
+ else if(bg=='office'){wood(c,0,0,w,h,'#6b3a22',30);box(c,30,18,110,74,'#c98f2e');sky2(c,34,22,102,66);rr(c,196,22,60,42,1,'#c98f2e');box(c,199,25,54,36,'#ead7ab');plane(c,'jet','#d9512f',226,44,.26,1,{big:1});box(c,0,h-34,w,34,lg(c,0,h-34,0,h,'#8a5230','#4a2614'));box(c,0,h-35,w,2,'#e0a63a');rr(c,40,h-56,44,20,5,'#14191c');rr(c,34,h-66,56,9,4.5,'#14191c');ci(c,62,h-46,7,'#fffaf0')}
+ else{box(c,0,0,w,h,'#23495a');c.save();c.translate(w/2,h/2);c.rotate(-.05);rr(c,-138,-62,276,132,2,'#0004');rr(c,-142,-68,276,132,2,'#f3d9a0');c.fillStyle='#5a2f1c';c.font='26px Yellowtail,cursive';c.textAlign='left';c.fillText('Transatlantic Wire',-126,-38);box(c,-126,-28,244,1.5,'#5a2f1c');c.font="700 13px 'Josefin Sans',sans-serif";for(const[i,t]of['REX DOLAN  CARE MERIDIAN FIELD','','POLICY ON STONE CONFIRMED','EFFECTIVE'].entries())if(t){rr(c,-126,-20+i*18,c.measureText(t).width+10,15,0,'#fffaf0');c.fillStyle='#12262e';c.fillText(t,-121,-8.5+i*18)}c.restore()}
+ const n=who.length,z=h/43;if(bg!='wire')who.forEach((id,i)=>{const[,look,vip]=WHO[id],x=n>1?w*(.38+i*.3):w*(bg=='apron'||bg=='tower'?.72:.62),k=look.kid?.68:1;person(c,{look,vip,dir:i&&n>1?-1:n>1?1:-1,mv:0,ph:0},x,h*(look.kid?1.2:1.5),z*k,0)});
+ else{c.save();c.translate(w*.86,h*1.02);c.rotate(-.5);rr(c,-9,-70,18,74,9,WHO[who[0]][1].sk);rr(c,-11,-24,22,40,3,WHO[who[0]][1].co);c.restore()}}
+const sky2=(c,x,y,w,h)=>{c.save();c.beginPath();c.rect(x,y,w,h);c.clip();c.translate(x,y);sky(c,w,h*.8,.6,0);for(let i=0;i<14;i++)pine(c,i*8,h*.84,10+rnd(i)*10,'#2f5f4e');box(c,0,h*.82,w,h,'#7f9a55');c.restore()};
+/* a scene stops the clock, asks, then shows what came of it */
+function talk(sc,real,then){mode='talk';chime();const F1=S.f||{},opts=sc.o.filter(o=>!o[5]||(real&&o[5](F1))),b=typeof sc.b=='function'?sc.b(F1):sc.b;
+ const top=`<canvas id="sa" class="sa" role="img" aria-label="${WHO[sc.who[0]][0]}"></canvas><div class="who">${sc.who.map(i=>WHO[i][0]).join('')=='A passengerA passenger'?'Two passengers':sc.who.map((i,n)=>{const t=sc.who.length>1?WHO[i][0].split(',')[0]:WHO[i][0];return n?t.replace(/^(A|The) /,m=>m.toLowerCase()):t}).join(' and ')}</div>`;
+ card(`${top}<section class="sc"><h2>${sc.t}</h2><p>${b}</p><div class="opts">${opts.map((o,i)=>{const cost=/^Costs \$(\d+)/.exec(o[1]),no=cost&&S.cash<+cost[1];return`<button data-o="${i}" ${no?'disabled':''}><b>${o[0]}</b>${o[1]?`<small>${no?`You can’t afford it (${o[1].slice(6)})`:o[1]}</small>`:''}</button>`}).join('')}</div></section>`);
+ stageArt($('sa'),sc.bg,sc.who);
+ document.querySelectorAll('[data-o]').forEach(btn=>btn.onclick=()=>{const o=opts[+btn.dataset.o];let t=o[2],e=o[3],nw=o[4];if(typeof e=='function')e=e(F1);if(typeof nw=='function')nw=nw(F1);if(typeof t=='function'){const x=t(F1);if(x.roll){t=x.roll[0];e=x.roll[1]}else t=x}
+  e=e||{};change(e,real);if(real){S.log=S.log||[];S.log.push([day,sc.t,o[0].replace(/[“”]/g,'')])}if(nw)D.news.push(nw);hud();snd(e.$<0||e.g<0||e.c<0||e.h<0?'ding':'pop');save();
+  card(`${top}<section class="sc"><h2>${sc.t}</h2><p class="pick">${o[0]}</p><p>${t}</p><p class="chips">${chips(e)}</p></section><div class="end"><button class="go" id="go">Carry on</button></div>`);stageArt($('sa'),sc.bg,sc.who);$('go').onclick=()=>{ac?.resume();$('sheet').hidden=true;mode='play';then&&then()}})}
+/* which scenes today: the story on its first telling, otherwise something odd */
+function scenes(){const story=S.story&&day==S.day&&day<10;if(story)return TALE[day].map(s=>[s,1]);S.seen=(S.seen||[]).filter(i=>i<ODD.length);if(S.seen.length>ODD.length-2)S.seen=[];const left=ODD.map((_,i)=>i).filter(i=>!S.seen.includes(i)),out=[];while(out.length<2&&left.length){const i=left.splice(R()*left.length|0,1)[0];S.seen.push(i);out.push([ODD[i],S.story&&day==S.day?1:0])}return out}
+/* the story's last page */
+function ending(){const f=S.f||{},P1=[];let ttl,win;const g=rep('g'),c=rep('c'),h=rep('h');
+ if(f.fut=='jet'){win=h>=5||h>=3&&(f.krall=='friend'||f.plan=='jet');ttl=win?'Gateway to two continents':'A longer runway, a quieter sky';P1.push(win?`The board says yes${f.krall=='friend'?', helped by a glowing report from a certain surveyor of lamps':''}. The big jets come, and they need the room you gave them. Meridian Field gets a second runway, a third bar and a place on every map.`:`The board sends regrets${f.krall=='accused'?' and a stiff note from its surveyor, Mr Krall':''}. The jets pass over, very high and very small. But a long runway is a useful thing, and on stormy nights they are glad of yours.`)}
+ else if(f.fut=='lounge'){win=g>=7||g>=4&&(f.plan=='lounge'||f.viv=='friend');ttl=win?'The place you would rather be delayed':'Last call at Meridian';P1.push(win?`They could fly straight past, and they don’t. People book the slow way round on purpose${f.viv=='friend'?', and Miss Vale plays cards by the piano every New Year':''}. The lounge is full till two in the morning, for years.`:`For a while they still come, for the lamps and the music. Then a little less. The lounge closes one spring with every glass polished, and is remembered by thousands of people as the place they were happiest to be late.`)}
+ else{win=c>=7||c>=4&&f.plan=='staff';ttl=win?'Under its own management':'The biscuit tin';P1.push(win?`The biscuit tin holds eleven thousand dollars and a button. It is enough. The crew’s names go up over the door, in alphabetical order, with yours among them${f.chalk?', and the date Ines chalked on the wall is painted round and kept':''}.`:`The biscuit tin is nine hundred dollars short, and the board is not sentimental. They run the last night for nothing, all of them, and it is the best night the airport ever has.`)}
+ const line={yes:'Rex Dolan is making shoes in a federal prison. The Blue Meridian is in the glass case by the bar, on permanent loan from Miss Vale.',half:'Miss Vale kept the sapphire and lost the manager. Nobody ever proved a thing.',krall:'Mr Krall accepted your apology by letter, in very small handwriting. The sapphire was never found.',no:'The Blue Meridian was never found. Sometimes you think of Rex Dolan’s shoes.'}[f.solve];if(line)P1.push(line);
+ const wed={pa:'Tom and Odette were married in the departures lounge. The cat gave her away.',air:'Tom and Odette were married by a ship’s captain, on a point of professional courtesy.',slow:'Tom and Odette took a little house by the lighthouse. He fishes, badly. She runs the harbour.'}[f.wed];if(wed)P1.push(wed);
+ const ted={kept:'Teddy is chief engineer now. He still keeps the spare key in the biscuit tin.',boston:'Every spring a kite arrives by airmail, addressed to “The Post Office That Let Me”.',home:'A letter came from a flight school in Ohio, signed Theodore, asking if you remembered a sandwich.'}[f.ted];if(ted)P1.push(ted);
+ if(f.sal=='gone')P1.push('Sal came back from Shannon after a year. “The view,” he said, “was too good.”');
+ if(f.line)P1.push(`The old poster still hangs by the door. “${f.line}”`);
+ S.done=ttl;save();chime();mode='sheet';
+ card(`<canvas id="tp" role="img" aria-label="Meridian Field at sunset"></canvas><header><h2>${ttl}</h2><p>How it all turned out</p></header><section>${P1.map(p=>`<p>${p}</p>`).join('')}${gauges()}<p class="nt">There are other ways this could have gone. The flights go on from here, or you can tell the story again and keep everything you’ve built.</p></section><div class="end"><button class="go" id="go">Keep flying</button><button class="alt" id="again">Tell it again from day one</button></div>`);paint($('tp'),0);
+ $('go').onclick=()=>{day=S.day;intro()};$('again').onclick=()=>{retell();intro()}}
+function retell(){S.story=1;S.day=0;day=0;S.r={};S.f={};S.log=[];S.heat=Math.min(S.heat||0,.3);save()}
+/* the logbook: where you stand and what you chose */
+function logbook(){const back=front,lg0=S.log||[];card(`<header><h2>Logbook</h2><p>${S.done?'Last telling: '+S.done:'The story so far'}</p></header><section>${gauges()}<p class="nt">Glamour brings bigger tips, a loyal crew works faster and a happy head office pays higher fees.</p>${lg0.length?`<ul class="lg">${lg0.map(([d,t,o])=>`<li><span><b>${t}</b>${o}</span><small>Day ${d+1}</small></li>`).join('')}</ul>`:'<p>Nothing written yet.</p>'}${S.day>0?'<button class="wide" id="re">Tell the story again from day one</button><p class="nt">Keeps your money and improvements.</p>':''}</section><div class="end"><button class="go" id="go">Close</button></div>`);$('go').onclick=back;let sure=0;if($('re'))$('re').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to begin a new telling';return}retell();front()}}
+/* players from before there was a story choose how to join it */
+function welcome(){card(`<canvas id="sa" class="sa" role="img" aria-label="The people of Meridian Field"></canvas><section class="sc"><h2>A story has come to Meridian</h2><p>There are people here now, with secrets, letters and a missing sapphire. Your choices decide what becomes of them, and of the airport. It begins on day one.</p><div class="opts"><button id="w1"><b>Begin the story</b><small>Back to day one, keeping your money and improvements</small></button><button id="w2"><b>Carry on from day ${S.day+1}</b><small>Stray dilemmas, but no story. You can begin it later from the logbook</small></button></div></section>`);stageArt($('sa'),'lounge',['odette','tom']);$('w1').onclick=()=>{retell();intro()};$('w2').onclick=()=>{S.story=0;save();day=S.day;intro()}}
+
 /* ---------- day flow ---------- */
 const spec=n=>DAYS[n]||other(n);
 function begin(){
- const [name,,o0]=D.def,ht=S.heat||0,o={...o0,gap:o0.gap*PA()[1]*(1-.3*ht),n:o0.n+Math.round(ht*2)};D={...D,name,o,sent:0,next:.8,t:0,est:o.n*o.gap+35,prompt:0,early:0,req:0,srv:0,top:0,porter:0,mailIn:o.mail?1+(R()*(o.n-2)|0):-1,cat:day>0?{x:1.05,y:.8,tx:.7,ty:.8,cd:0,w:0,dir:-1}:null,bagT:day>0?18+R()*40:1e9,out:0,div:0,ont:0,mood:0,take:0,lounge:0,fees:0,streak:0,snow:0,vipIn:o.vip?2+(R()*2|0):-1,hint:'',host:3};if(D.vipIn==D.mailIn)D.mailIn=1;
+ const [name,,o0]=D.def,ht=S.heat||0,o={...o0,gap:o0.gap*(day?.86:1)*PA()[1]*(1-.3*ht),n:o0.n+Math.round(ht*2)};const sc=scenes(),mod=D.mod;D={...D,name,o,mod,news:D.news||[],scT:day?-6:2,sc:sc.map((x,i)=>[...x,Math.min(o.n,Math.max(2,Math.ceil(o.n*(sc.length>1?[.3,.7][i]:.7))))]),sent:0,next:.8,t:0,est:o.n*o.gap+35,prompt:0,early:0,req:0,srv:0,top:0,porter:0,mailIn:o.mail?1+(R()*(o.n-2)|0):-1,cat:day>0?{x:1.05,y:.8,tx:.7,ty:.8,cd:0,w:0,dir:-1}:null,bagT:day>0?18+R()*40:1e9,out:0,div:0,ont:0,mood:0,take:0,lounge:0,fees:0,streak:0,snow:0,vipIn:o.vip?2+(R()*2|0):-1,hint:'',host:3};if(D.vipIn==D.mailIn)D.mailIn=1;
  planes=[];ppl=[];fx=[];queue=[];runway=null;busy=0;stands=Array(2+U('stand')).fill(null);bake();mode='play';hud();chime()}
 function spawn(){const o=D.o,d=day;let k=pick(d<1?['dak','con']:d<2?['dak','con','con']:['dak','con','str','con']);if(o.jet&&(D.sent==1||R()<.4))k='jet';let l=pick(LINES);const mail=D.sent==D.mailIn;if(mail){k='dak';l=['Atlantic Mail','#b5442c','MAIL']}
  const used=planes.filter(p=>p.st=='hold').map(p=>p.slot);let sl=0;while(used.includes(sl))sl++;
- const pat=(d<1?60:o.fog?30:mail?28:38)*(1+U('radar')*.4)*(1-.2*(S.heat||0))*PA()[0];
+ const pat=(d<1?60:o.fog?30:mail?28:38)*(1+U('radar')*.4)*(1-.2*(S.heat||0))*PA()[0]*MOD('pat');
  planes.push({k,l,no:l[2]+' '+(100+R()*800|0),city:pick(CITIES),st:'hold',a:Math.PI,slot:sl,x:-.2,y:.12,z:.42,dir:1,pat,max:pat,mail,sv:{fuel:0,bags:0,meal:mail?2:0},pax:[],in:0,vip:D.sent==D.vipIn});D.sent++}
 const fly=(p,segs,done)=>{p.segs=segs;p.done=done;p.sg=null};
 const tween=(p,dt)=>{if(!p.segs)return;if(!p.sg){const n=p.segs.shift();if(!n){p.segs=null;const f=p.done;p.done=null;f&&f();return}if(n.x0!=null){p.x=n.x0;p.y=n.y0}if(n.on)n.on();p.sg={...n,t:0,sx:p.x,sy:p.y,sz:p.z};if(n.dir)p.dir=n.dir;p.tilt=n.tilt||0}
@@ -492,15 +693,15 @@ const RT=()=>U('light')?.75:1;
 
 function doRunway(){if(runway||!queue.length)return;if(D.snow>=1)return;const j=queue.shift(),p=j.p,k=RT(),y=P.rw+.012,fog=D.o.fog?1.35:1;runway=p;
  if(j.t=='land'){p.st='land';const [sx,sy]=P.st[p.stand];
-  fly(p,[{x:-.25,y:.17,d:1*k,dir:-1,e:'in',z:.46},{x0:-.25,y0:.17,x:.2,y,d:1.1*k*fog,dir:1,z:.56,ey:1.4,on:()=>{p.gear=1}},{x:.925,y,d:1.4*k,e:'out',on:()=>{puff(.2,y+.03);snd('land')}},{x:.925,y:.5,d:.7,dir:-1,z:.75,on:()=>{runway=null}},{x:sx,y:sy,d:1.1,e:'io',z:1}],()=>{p.st='gate';p.q=0;p.dir=-1;const m=PA()[0]*(p.mail?26:((day<1?80:50)+KIND[p.k][1]*3)*(1-.22*(S.heat||0)));p.pat=p.max=m;arrive(p)})}
+  fly(p,[{x:-.25,y:.17,d:1*k,dir:-1,e:'in',z:.46},{x0:-.25,y0:.17,x:.2,y,d:1.1*k*fog,dir:1,z:.56,ey:1.4,on:()=>{p.gear=1}},{x:.925,y,d:1.4*k,e:'out',on:()=>{puff(.2,y+.03);snd('land')}},{x:.925,y:.5,d:.7,dir:-1,z:.75,on:()=>{runway=null}},{x:sx,y:sy,d:1.1,e:'io',z:1}],()=>{p.st='gate';p.q=0;p.dir=-1;const m=PA()[0]*MOD('pat')*(p.mail?26:((day<1?80:41)+KIND[p.k][1]*3)*(1-.22*(S.heat||0)));p.pat=p.max=m;arrive(p)})}
  else{p.st='take';stands[p.stand]=null;
   fly(p,[{x:.075,y:.5,d:1,dir:-1,e:'io',z:.75},{x:.075,y,d:.6*k,z:.56},{x:.7,y,d:1.3*k,e:'in',dir:1,on:()=>snd('take')},{x:1.3,y:.05,d:1.1*k,z:.45,tilt:-.25,on:()=>{runway=null;p.gear=0;pay(p)}}],()=>{p.dead=1})}}
-function arrive(p){snd('ding');const n=p.mail?0:KIND[p.k][1];p.n=n;p.at=0;if(p.mail)say('The mail is in. Fuel and sacks, quick!');for(let i=0;i<n;i++)setTimeoutG(i*.45+.2,()=>{const q={fl:p,look:look(),zone:'F',x:p.x+.02,y:p.y+.045,tx:.5,ty:1.02,sp:.33,st:'in',ph:R()*9,mood:U('globe')?.68:.5,cd:.3+R()*1.6,wants:0,bag:R()<.5,dir:1};
+function arrive(p){snd('ding');const n=p.mail?0:KIND[p.k][1];p.n=n;p.at=0;if(p.mail)say('The mail is in. Fuel and sacks, quick!');for(let i=0;i<n;i++)setTimeoutG(i*.45+.2,()=>{const q={fl:p,look:look(),zone:'F',x:p.x+.02,y:p.y+.045,tx:.5,ty:1.02,sp:.33,st:'in',ph:R()*9,mood:(U('globe')?.68:.5)+(D.mod.mood||0),cd:.3+R()*1.6,wants:0,bag:R()<.5,dir:1};
   if(p.vip&&i==0){q.vip=1;q.look={f:1,sk:SK[0],co:C.coral,c2:C.gold,h:'#e2b65a',ht:0};say(D.def[0].includes('royal')?'Her Grace has arrived. Champagne, promptly.':'Flash bulbs at the door: a star is in the lounge');}
   p.pax.push(q);ppl.push(q)})}
 const timers=[];const setTimeoutG=(t,f)=>timers.push({t,f});
 function pay(p){const m=p.pax.reduce((a,q)=>a+q.mood,0)/(p.pax.length||1),ont=p.pat>0,early=ont&&p.pat/p.max>.42;if(ont){D.streak++;D.ont++;D.top=Math.max(D.top,D.streak)}else D.streak=0;if(early)D.early++;const mult=1+Math.min(5,Math.max(0,D.streak-1))*.1;
- const v=Math.round(((p.mail?(ont?110:30):45+p.n*20*(.35+m)+(ont?40:0)+(p.vip?80:0))+(early?25:0))*mult*(U('first')?1.25:1)*.74*PA()[2]);D.fees+=v;earn(v,'F',.8,.3,early?'Ahead of time':ont?'On time':'Late');wish();D.out++;D.mood+=m;snd('cash')}
+ const v=Math.round(((p.mail?(ont?110:30):45+p.n*20*(.35+m)+(ont?40:0)+(p.vip?80:0))+(early?25:0))*mult*(U('first')?1.25:1)*.46*PA()[2]*MOD('fee')*(1+.03*rep('h'))*(p.plan=='quick'?.82:p.plan=='grand'?1.22*MOD('grand'):1));D.fees+=v;earn(v,'F',.8,.3,early?'Ahead of time':ont?'On time':'Late');wish();D.out++;D.mood+=m;snd('cash')}
 function wish(){if(!D.goal&&goal()[1]()){D.goal=1;S.cash+=prize();D.take+=prize();hud();chime();say(`Head office is delighted: $${prize()} bonus`,4)}}
 function earn(v,z,x,y,t){S.cash+=v;D.take+=v;fx.push({z,x,y,t:0,s:'+$'+v,b:t});hud()}
 const puff=(x,y)=>{for(let i=0;i<5;i++)fx.push({z:'F',x:x+R()*.03,y,t:0,puff:4+R()*5})};
@@ -513,7 +714,9 @@ const toSeat=q=>{if(q.seat==null||q.seat<0||q.seat>=seats.length)q.seat=freeSeat
 
 /* ---------- actions ---------- */
 function clear(p){if(p.st!='hold'||p.q)return;const i=stands.indexOf(null);if(i<0){say('Every stand is taken. Send a flight off first.');snd('no');return}stands[i]=p;p.stand=i;p.q=1;queue.push({p,t:'land'});snd('tap');if(D.o.snow&&D.snow>=1)say('Cleared, once the plough has been out')}
-function service(p,k,quiet){if(p.sv[k])return;if(busy>=2+U('crew')){say('All crews are busy');snd('no');return}busy++;p.sv[k]=1;p.jobs=p.jobs||{};p.jobs[k]=0;if(!quiet)snd('tap');hud()}
+/* one choice turns a flight round: quick (cheap and fast) or grand (dinner, happier, better paid); crews then get on with it */
+function turn(p,how){if(p.plan)return;p.plan=how;p.when=D.t;if(how=='quick')p.sv.meal=2;for(const q of p.pax)q.mood=cl(q.mood+(how=='grand'?.08:how=='quick'?-.06:0));snd('tap');if(busy>=CAP())say('Crews are out. This one is next.',2)}
+function send(p,k){const free=k=='bags'&&U('porter');if(!free){if(busy>=CAP())return;busy++}p.sv[k]=1;p.jobs=p.jobs||{};p.jobs[k]=0;p.free=p.free||{};p.free[k]=free;hud()}
 const svDone=p=>Object.values(p.sv).every(v=>v==2);
 const canBoard=p=>p.st=='gate'&&svDone(p)&&p.pax.length==p.n&&p.pax.every(q=>q.zone=='L'&&q.st!='in');
 function board(p){p.st='board';p.in=0;chime();say(`${p.l[0]} to ${p.city}, now boarding`);const st0=p.stand*3;[CAPT,STEW(st0),STEW(st0+1)].forEach((k,i)=>ppl.push({fl:p,crew:1,look:k,zone:'L',x:-.05-i*.075,y:.70,tx:.33,ty:.70,st:'crew',ph:i*.35,mood:1,wants:9,dir:1,bag:1}));p.pax.forEach((q,i)=>{if(q.want)q.mood=Math.max(0,q.mood-.12);q.want=null;q.bd=1;q.seat=null;setTimeoutG(.9+i*.25,()=>go(q,...P.door,'leave'))})}
@@ -530,16 +733,18 @@ cv.addEventListener('pointerdown',e=>{if(mode!='play')return;const r=cv.getBound
 function update(dt){D.t+=dt;T+=dt;
  for(let i=timers.length;i--;){const q=timers[i];q.t-=dt;if(q.t<=0){timers.splice(i,1);q.f()}}
  const idle=!planes.some(p=>p.st=='hold')&&planes.length<2;D.next-=dt*(idle&&day>0?2.4:1);if(D.next<=0&&D.sent<D.o.n&&planes.filter(p=>p.st=='hold').length<4){spawn();D.next=D.o.gap*(.8+R()*.4);hud()}
- if(D.o.snow){if(D.pl){D.pl+=dt/2.4;if(D.pl>=1){D.pl=0;D.snow=0}}else{const b=D.snow;D.snow=Math.min(1,D.snow+dt/28);if(b<1&&D.snow>=1){say('Runway snowed in. Tap to plough it.');snd('no')}}}
+ if(D.o.snow){if(D.pl){D.pl+=dt/(2.4*MOD('plough'));if(D.pl>=1){D.pl=0;D.snow=0}}else{const b=D.snow;D.snow=Math.min(1,D.snow+dt/28);if(b<1&&D.snow>=1){say('Runway snowed in. Tap to plough it.');snd('no')}}}
  doRunway();
+ for(const p of planes.filter(p=>p.st=='gate'&&p.plan).sort((a,b)=>a.when-b.when))for(const k of['fuel','bags','meal'])if(!p.sv[k])send(p,k);
+ if(D.sc.length&&(D.t-D.scT>16&&D.sent>=D.sc[0][2]&&!planes.some(p=>p.st=='hold'&&!p.q&&p.pat<12)||D.sent==D.o.n&&!planes.length)){const x=D.sc.shift();D.scT=D.t;talk(x[0],x[1]);return}
  for(const p of planes){
   if(p.st=='hold'){p.a+=dt*.42;const a=p.a+p.slot*1.5,tx=.47+.34*Math.cos(a),ty=.135+.045*Math.sin(a)+p.slot*.012;p.x=lp(p.x,tx,cl(dt*1.6));p.y=lp(p.y,ty,cl(dt*1.6));p.dir=cl(-Math.sin(a)*3,-1,1);
    if(!p.q){p.pat-=dt;if(p.pat<=0){p.st='gone';D.div++;D.streak=0;say(`${p.no} has diverted to Shannon`);snd('no');fly(p,[{x:1.3,y:.02,d:2.4,dir:1,tilt:-.1,e:'in'}],()=>{p.dead=1});hud()}}}
   if((p.st=='gate'||p.st=='board'||p.st=='ready')&&!p.q){const b=p.pat;p.pat-=dt;if(b>0&&p.pat<=0){say(`${p.no} is running late`);}}
-  for(const k in p.jobs||{}){p.jobs[k]+=dt/(7.5*(1-[0,.25,.45][U('fast')]));if(p.jobs[k]>=1){delete p.jobs[k];p.sv[k]=2;busy--;snd('pop');hud()}}
-  if(p.st=='gate'){p.at+=dt;if(U('porter')&&!p.sv.bags&&p.at>1.2&&busy<2+U('crew'))service(p,'bags',1);if(p.mail&&svDone(p)){p.st='ready';snd('ding')}}
+  for(const k in p.jobs||{}){p.jobs[k]+=dt*MOD('job')*(1+.03*rep('c'))/(7.5*(1-[0,.25,.45][U('fast')])*(p.plan=='quick'?.7:p.plan=='grand'?1.4:1));if(p.jobs[k]>=1){delete p.jobs[k];p.sv[k]=2;if(!p.free[k])busy--;snd('pop');hud()}}
+  if(p.st=='gate'){p.at+=dt;if(p.mail&&svDone(p)){p.st='ready';depart(p)}}
   if(p.st=='take'&&p.k=='jet'&&p.y<.36&&!RM&&R()<dt*22)fx.push({z:'F',x:p.x-.13*p.z,y:p.y+.02,t:.3,puff:1.600});
-  if(p.st=='board'&&p.in==p.n&&!ppl.some(q=>q.crew&&q.fl==p)){p.st='ready';snd('ding')}
+  if(p.st=='board'&&p.in==p.n&&!ppl.some(q=>q.crew&&q.fl==p)){p.st='ready';depart(p)}
   tween(p,dt)}
  planes=planes.filter(p=>!p.dead);
  const pk=U('piano')?1.4:1;
@@ -547,11 +752,11 @@ function update(dt){D.t+=dt;T+=dt;
   else if(q.st=='in'){q.zone='L';[q.x,q.y]=P.door;toSeat(q)}
   else if(q.st=='toseat'){q.st='sit'}
   else if(q.st=='tostn'){q.st='served';q.w=q.svc=='phone'?2:1.3}
-  else if(q.st=='served'){q.w-=dt;if(q.w<=0){const v=Math.round(WN[q.svc]*(U('chand')?1.35:1)*(q.tip?1.5:1));D.lounge+=v;earn(v,'L',q.x,q.y-.24,q.tip?'Prompt service':WNAME[q.svc]);wish();snd('pop');q.wants++;q.cd=2.5+R()*4;toSeat(q)}}
+  else if(q.st=='served'){q.w-=dt;if(q.w<=0){const v=Math.round(WN[q.svc]*(U('chand')?1.35:1)*(q.tip?1.5:1)*1.05*MOD('tip')*(1+.04*rep('g')));D.lounge+=v;earn(v,'L',q.x,q.y-.24,q.tip?'Prompt service':WNAME[q.svc]);wish();snd('pop');q.wants++;q.cd=5+R()*5;toSeat(q)}}
   else if(q.st=='crew')go(q,...P.door,'leave');
   else if(q.st=='leave'){q.st='walk';q.zone='F';q.x=.5;q.y=1.02;q.tx=q.fl.x+.02;q.ty=q.fl.y+.045}
   else if(q.st=='walk'){q.dead=1;if(!q.crew)q.fl.in++}
-  if(q.st=='sit'&&!q.bd){if(!q.want){q.cd-=dt;if(q.cd<=0&&q.wants<3){q.want=q.vip?'champ':pick(U('shop')?['drink','phone','gift','drink']:['drink','phone','drink']);q.wp=q.wm=(day<1?20:13)*pk*(1-.15*(S.heat||0))*PA()[0];D.req++;}}
+  if(q.st=='sit'&&!q.bd){if(!q.want){q.cd-=dt;if(q.cd<=0&&q.wants<2){q.want=q.vip?'champ':pick(U('shop')?['drink','phone','gift','drink']:['drink','phone','drink']);q.wp=q.wm=(day<1?20:11.5)*pk*(1-.15*(S.heat||0))*PA()[0]*MOD('pat');D.req++;}}
    else{q.wp-=dt;if(q.wp<=0){q.want=null;q.wants++;q.cd=5+R()*5;q.mood=Math.max(0,q.mood-.28);fx.push({z:'L',x:q.x,y:q.y-.2,t:0,s:pick(['Hmph','Really!','Well!']),bad:1})}}}}
  ppl=ppl.filter(q=>!q.dead);
  if(U('host')){D.host-=dt;if(D.host<=0){const q=ppl.filter(q=>q.want).sort((a,b)=>a.wp-b.wp)[0];if(q){serve(q,1);D.host=4}}}
@@ -559,17 +764,16 @@ function update(dt){D.t+=dt;T+=dt;
  critters(dt);
  if(sayT>0){sayT-=dt;if(sayT<=0)$('say').classList.remove('on')}
  if(day<1||S.hints)hint();
- if(D.sent==D.o.n&&!planes.length)finish()}
+ if(D.sent==D.o.n&&!planes.length&&!D.sc.length)finish()}
 /* Stowaway the airport cat, and suitcases that fall off the cart */
 function critters(dt){const c=D.cat;if(c){c.cd-=dt;const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);c.mv=d>.008;if(c.mv){c.x+=dx/d*Math.min(d,dt*.085);c.y+=dy/d*Math.min(d,dt*.085);if(Math.abs(dx)>.01)c.dir=dx>0?1:-1;c.w=4+R()*6}else{c.w-=dt;if(c.w<0){c.tx=.12+R()*.76;c.ty=pick([.74,.97])+R()*.02}}}
  const b=D.bag;if(b){b.t-=dt;if(b.t<=0)D.bag=null}else{D.bagT-=dt;if(D.bagT<=0&&planes.some(p=>p.st=='gate')){D.bagT=35+R()*40;D.bag={x:.42+R()*.16,y:.7+R()*.16,t:11};if(!S.bagSeen){S.bagSeen=1;say('A stray suitcase! Tap it to return it')}}}}
 function pat(){const c=D.cat;if(c.cd>0)return;c.cd=22;c.tx=c.x;c.ty=c.y;c.w=5;for(const q of ppl)if(q.zone=='L'){q.mood=Math.min(1,q.mood+.08);if(q.want)q.wp=Math.min(q.wm,q.wp+5)}for(let i=0;i<5;i++)fx.push({z:'L',x:c.x+(R()-.5)*.09,y:c.y-.05-R()*.05,t:-i*.08,heart:4+R()*3});snd('purr');if(!S.catSeen){S.catSeen=1;say('Stowaway the cat cheers up the lounge',4)}}
 function found(){const b=D.bag;if(!b)return;D.bag=null;earn(30,'F',b.x,b.y,'Luggage returned');snd('cash')}
-function hint(){const g1=planes.find(p=>p.st=='gate'),h=planes.find(p=>p.st=='hold'&&!p.q),q=ppl.find(q=>q.want);let t='';
- if(planes.some(p=>p.st=='ready'&&!p.q))t='Everyone is aboard. Tap for take-off.',D.hk='take';
- else if(planes.some(canBoard))t='Serviced and ready. Tap the ticket to board.',D.hk='board';
- else if(h&&!g1)t='Tap the circling aircraft to clear it to land',D.hk='land';
- else if(g1&&Object.values(g1.sv).includes(0)&&busy<2+U('crew'))t='Send out fuel, bags and dinner: tap each one',D.hk='fuel bags meal';
+function hint(){const g1=planes.find(p=>p.st=='gate'&&!p.plan),h=planes.find(p=>p.st=='hold'&&!p.q),q=ppl.find(q=>q.want);let t='';
+ if(planes.some(canBoard))t='Ready when you are. Tap the ticket to board.',D.hk='board';
+ else if(h&&stands.includes(null)&&!g1)t='Tap the circling aircraft to clear it to land',D.hk='land';
+ else if(g1&&!g1.plan)t='Quick turnaround, or the grand treatment? You choose.',D.hk='quick grand';
  else if(q)t='Passengers have requests. Tap one to look after them.',D.hk='drink phone';
  if(t&&t!=D.hint&&sayT<=1.500){D.hint=t;say(t,4.5)}else if(!t)D.hint=D.hk=''}
 
@@ -581,6 +785,7 @@ function sky(c,w,h,p,night){const A=night?NIGHT:SKY,k=cl(p,0,.999)*(A.length-1),
 function bubble(x,y,ic,o={},g0){const c=g0||g,pu=o.pulse&&!RM?1+Math.sin(T*6)*.06:1,r=(o.r||15)*pu,rim=o.col||C.gold;ci(c,x+1.500,y+3.500,r+2.500,'#0c1d2a55');ci(c,x,y,r+2.800,lg(c,x-r,y-r,x+r,y+r,lt_(rim,.65),rim,dk(rim,.35)));ci(c,x,y,r-.6,dk(rim,.35));ci(c,x,y,r-1.400,o.bg?o.bg:lg(c,0,y-r,0,y+r,'#ffffff','#f7eedb'));
  if(o.p!=null){c.strokeStyle='#12262e';c.lineWidth=4;c.beginPath();c.arc(x,y,r+.8,0,TAU);c.stroke();c.strokeStyle=o.p<.33?'#ff6a3d':'#6fd0c6';c.lineWidth=2.800;c.lineCap='butt';c.beginPath();c.arc(x,y,r+.8,-Math.PI/2,-Math.PI/2+TAU*cl(o.p));c.stroke()}icon(c,ic,x,y,r*.68,o.ink||C.ink);
  if(!g0&&D?.hk&&!D.hp&&D.hk.includes(ic)){D.hp=1;const Y=y-r-9-(RM?0:Math.abs(Math.sin(T*5))*7),X=x;poly(c,[X-10,Y-13,X+10,Y-13,X,Y+1],'#12262e');poly(c,[X-7.500,Y-11.500,X+7.500,Y-11.500,X,Y-1.500],'#ff6a3d')}}
+function pill(x,y,ic,t,pu){g.font="700 14px 'Josefin Sans',sans-serif";const tw=g.measureText(t).width,w=tw+37,k=pu&&!RM?1+Math.sin(T*6)*.03:1;g.save();g.translate(x,y);g.scale(k,k);rr(g,-w/2-1,-13,w+4,33,16,'#0c1d2a44');rr(g,-w/2-2,-17,w+4,34,17,lg(g,0,-17,0,17,'#f6dfa6','#e0a63a','#94701f'));rr(g,-w/2,-15,w,30,15,lg(g,0,-15,0,15,'#ffffff','#f7eedb'));icon(g,ic,-w/2+16,0,9.500);g.fillStyle=C.ink;g.textAlign='left';g.fillText(t,-w/2+29,5);g.restore();if(D?.hk&&!D.hp&&D.hk.includes(ic)){D.hp=1;const Y=y-26-(RM?0:Math.abs(Math.sin(T*5))*7);poly(g,[x-10,Y-13,x+10,Y-13,x,Y+1],'#12262e');poly(g,[x-7.500,Y-11.500,x+7.500,Y-11.500,x,Y-1.500],'#ff6a3d')}}
 /* a dinner-jacketed cat */
 function cat(c,x,y,z,q){c.save();c.translate(x,y);el(c,0,0,10*z,2*z,'#0c1d2a44');c.scale(z*q.dir,z);const k='#1c2126',w='#fbf6ea',b=q.mv?Math.sin(T*13):0;c.lineCap='round';
  if(q.mv){for(const[X,f]of[[-6,1],[-3.500,-1],[4,-1],[6.500,1]])ln(c,[X,-5,X+b*f*2.200,-.5],2,X>5?w:k);el(c,0,-7,8.500,3.600,k);el(c,5,-5.600,3,2,w);c.strokeStyle=k;c.lineWidth=2;c.beginPath();c.moveTo(-7.500,-8);c.quadraticCurveTo(-13,-10,-12-b,-17);c.stroke();c.translate(9,-11)}
@@ -625,7 +830,7 @@ function render(){if(!W)return;g.setTransform(s*dpr,0,0,s*dpr,0,0);
   const top=Y-37*z0;
   if(q.st=='gate'||q.st=='board'||q.st=='ready'){const f=cl(q.pat/q.max);roundel(g,X-76*z0,Y+27*z0,(f<.3&&!RM?10.500+Math.sin(T*8)*.8:10)*z0,q.stand,f)}
   if(q.mail&&q.st=='gate')rr(g,X-17,Y-13*z0,34,1,0,'#0000');
-  if(q.st=='gate'){const ks=['fuel','bags','meal'].filter(k=>!q.sv[k]);ks.forEach((k,i)=>{const bx=X+(i-(ks.length-1)/2)*41;add(bx,top,25,()=>service(q,k));bubble(bx,top,k,{pulse})});if(ks.length)add(X,Y+6,38,()=>service(q,ks[0]));
+  if(q.st=='gate'){const os=q.plan?[]:q.mail?[['bags','Load mail','mail']]:[['quick','Quick','quick'],['grand','Grand','grand']];os.forEach(([ic,t,h],i)=>{const bx=cl(X+(i-(os.length-1)/2)*86,44,w-44);add(bx,top,37,()=>turn(q,h));pill(bx,top,ic,t,pulse)});
    if(canBoard(q)){add(X,top+10,44,()=>board(q));bubble(X,top,'board',{r:18,col:C.coral,pulse:1})}}
   if(q.st=='ready'&&!q.q){add(X,top+10,44,()=>depart(q));bubble(X,top,'take',{r:18,col:C.teal,pulse:1})}
   if(q.st=='ready'&&q.q)bubble(X,top,'ok',{r:11,bg:C.teal,ink:C.paper})}
@@ -639,9 +844,10 @@ function render(){if(!W)return;g.setTransform(s*dpr,0,0,s*dpr,0,0);
  if(dim){g.globalCompositeOperation='multiply';g.globalAlpha=dim*.65;box(g,0,0,L.w,L.h,'#b08a88');g.globalCompositeOperation='source-over';g.globalAlpha=1}
  const pz=cl(L.h/280,.82,1.120);
  const all=ppl.filter(q=>q.zone=='L');if(U('host'))all.push({look:{...STEW(0),co:'#17717a'},ph:0,dir:1,x:.3+.015*Math.sin(T*.7),y:.70,host:1});
- {const[bx,b1,b2]=lounge.bar,mix=ppl.some(q=>q.st=='served'&&(q.svc=='drink'||q.svc=='champ')),j=mix&&!RM?Math.sin(T*26)*1.800:0;g.save();g.beginPath();g.rect(bx-26,0,52,b2);g.clip();person(g,BARMAN,bx,b1,.84,0);if(mix){g.save();g.translate(bx+7,b1-39+j);g.rotate(.3);rr(g,-2.500,-5,5,9,1.500,'#dfe9e8');rr(g,-1.700,-8,3.400,3.500,1,'#8da4ab');g.restore()}g.restore()}
+ {const[bx,b1,b2]=lounge.bar,mix=ppl.some(q=>q.st=='served'&&(q.svc=='drink'||q.svc=='champ')),j=mix&&!RM?Math.sin(T*26)*1.800:0;g.save();g.beginPath();g.rect(bx-26,0,52,b2);g.clip();person(g,S.f?.sal=='gone'?{...BARMAN,look:{...BARMAN.look,sk:SK[0],h:HAIR[2]}}:BARMAN,bx,b1,.84,0);if(mix){g.save();g.translate(bx+7,b1-39+j);g.rotate(.3);rr(g,-2.500,-5,5,9,1.500,'#dfe9e8');rr(g,-1.700,-8,3.400,3.500,1,'#8da4ab');g.restore()}g.restore()}
+ if(S.f?.ted=='kept'&&S.day>3)all.push({look:WHO.teddy[1],kid:1,ph:T,mv:!RM,dir:Math.cos(T*.12)>0?1:-1,x:.5+.36*Math.sin(T*.12),y:.885});
  if(D.cat)all.push({y:D.cat.y,cat:1});if(lounge.pi)all.push({y:lounge.pi[1]/L.h,pi:1});
- for(const q of all.sort((a,b)=>a.y-b.y)){if(q.cat){const c=D.cat;cat(g,c.x*L.w,c.y*L.h,1.150,c);if(c.cd<=0&&!c.mv)heart(g,c.x*L.w+2,c.y*L.h-27-(RM?0:Math.sin(T*3)*1.500),3.200,'#e2573a');add(L.x+c.x*L.w,L.y+c.y*L.h-9,19,pat)}else if(q.pi){const[x,y]=lounge.pi;person(g,PIANIST,x,y+(RM?0:Math.sin(T*5.900)*.7),.84,1);if(!RM&&S.snd)for(let i=0;i<2;i++){const t=(T*.45+i*.5)%1,X=x+34+i*22+Math.sin(t*7)*5,Y=y-66-t*26;g.globalAlpha=(1-t)*.9;el(g,X,Y,2.800,2,'#ffe2a0',-.4);ln(g,[X+2.400,Y-.5,X+2.400,Y-9],1,'#ffe2a0');ln(g,[X+2.400,Y-9,X+6,Y-7],1.600,'#ffe2a0');g.globalAlpha=1}}else person(g,q,q.x*L.w,q.y*L.h,pz,q.st=='sit'&&!seats[q.seat]?.[2])}
+ for(const q of all.sort((a,b)=>a.y-b.y)){if(q.cat){const c=D.cat;cat(g,c.x*L.w,c.y*L.h,1.150,c);if(c.cd<=0&&!c.mv)heart(g,c.x*L.w+2,c.y*L.h-27-(RM?0:Math.sin(T*3)*1.500),3.200,'#e2573a');add(L.x+c.x*L.w,L.y+c.y*L.h-9,19,pat)}else if(q.pi){const[x,y]=lounge.pi;person(g,PIANIST,x,y+(RM?0:Math.sin(T*5.900)*.7),.84,1);if(!RM&&S.snd)for(let i=0;i<2;i++){const t=(T*.45+i*.5)%1,X=x+34+i*22+Math.sin(t*7)*5,Y=y-66-t*26;g.globalAlpha=(1-t)*.9;el(g,X,Y,2.800,2,'#ffe2a0',-.4);ln(g,[X+2.400,Y-.5,X+2.400,Y-9],1,'#ffe2a0');ln(g,[X+2.400,Y-9,X+6,Y-7],1.600,'#ffe2a0');g.globalAlpha=1}}else person(g,q,q.x*L.w,q.y*L.h,pz*(q.kid?.66:1),q.st=='sit'&&!seats[q.seat]?.[2])}
  g.globalCompositeOperation='lighter';g.globalAlpha=.16+dim*.5;g.drawImage(bgH,0,0,L.w,L.h);g.globalAlpha=1;g.globalCompositeOperation='source-over';
  for(const q of ppl)if(q.zone=='L'&&q.want){const X=cl(q.x*L.w,20,L.w-20),Y=q.y*L.h-68*pz;add(L.x+X,L.y+Y+18,30,()=>serve(q));bubble(X,Y,q.want,{r:13,p:q.wp/q.wm,col:q.vip?C.coral:C.gold,pulse:pulse||q.vip})}
  floats('L',L);g.restore();
@@ -662,37 +868,38 @@ function poster(){const w=W,h=H,gy=h*.74,wide=w>h*1.05,u=Math.min(1.350,w/360),k
  cat(g,w*.53+.36*Math.min(w,460)*1.080,y+12,z*.86,{dir:-1,mv:0});for(let i=0;i<4;i++)gull(g,w*(.66+i*.075)+Math.sin(T*.4+i)*6,h*(.235+(i%2)*.02),.9,i)}
 
 /* ---------- screens ---------- */
-function hud(){if(!D)return;$('cash').textContent='$'+S.cash.toLocaleString('en');$('dayl').textContent='Day '+(day+1);$('left').textContent=D.o?D.o.n-D.out-D.div:0;$('crew').textContent=2+U('crew')-busy;$('strk').textContent='x'+(1+Math.min(5,Math.max(0,(D.streak||0)-1))*.1).toFixed(1)}
+function hud(){if(!D)return;$('cash').textContent='$'+S.cash.toLocaleString('en');$('dayl').textContent='Day '+(day+1);$('left').textContent=D.o?D.o.n-D.out-D.div:0;$('crew').textContent=CAP()-busy;$('strk').textContent='x'+(1+Math.min(5,Math.max(0,(D.streak||0)-1))*.1).toFixed(1)}
 const star=f=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.300l-6.200 3.700 1.600-7L2 9.300l7.100-.7z" fill="${f?C.gold:'none'}" stroke="${C.gold}" stroke-width="1.500"/></svg>`;
 const card=h=>{$('card').innerHTML=h;$('sheet').hidden=false;$('sheet').scrollTop=0;$('say').classList.remove('on');sayT=0;$('card').querySelector('.go')?.focus({preventScroll:true})};
 const paint=(cv,i,k=.54)=>{const w=360,h=w*k,x=cv.getContext('2d'),q=Math.min(3,(cv.clientWidth||w)*2/w);cv.width=w*q;cv.height=h*q;x.scale(q,q);if(k<.5)x.translate(0,-w*(.54-k)*.3);travel(x,w,w*.54,i%10)};
 const starRow=n=>[1,2,3,4,5].map(i=>star(i<=n)).join('');
-function intro(){timers.length=0;D={def:spec(day),o:{n:0},t:0,est:1,out:0,div:0,prompt:0,early:0,lounge:0,top:0};const o=D.def[2];D.o={...o,n:o.n+Math.round((S.heat||0)*2)};planes=[];ppl=[];fx=[];queue=[];runway=null;busy=0;mode='sheet';$('title').hidden=true;$('hud').hidden=false;layout();hud();
- const how=day?'':`<div class="how">${[['land','Land the aircraft that are circling.'],['fuel','Send fuel, bags and dinner to each stand.'],['drink','Look after passengers in the lounge, then board and take off.']].map(([i,t])=>`<canvas width="88" height="88" data-i="${i}"></canvas><div>${t}</div>`).join('')}</div>`;
- card(`<canvas id="tp" role="img" aria-label="Vintage travel poster for ${DEST[day%10]}"></canvas><header><h2>${D.def[0]}</h2><p>Day ${day+1}, ${D.o.n} flights expected</p></header><section><p>${D.def[1]}</p>${how||`<div class="wire"><span><b>Telegram from head office.</b> ${goal()[0]()}.</span><strong>$${prize()}</strong></div>`}</section><div class="end"><button class="go" id="go">Open the doors</button></div>`);
- document.querySelectorAll('.how canvas').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);bubble(22,21,c.dataset.i,{r:18},x)});paint($('tp'),day);
- $('go').onclick=()=>{ac?.resume();$('sheet').hidden=true;begin()}}
+function intro(){timers.length=0;D={def:spec(day),news:[],mod:{},sc:[],o:{n:0},t:0,est:1,out:0,div:0,prompt:0,early:0,lounge:0,top:0};const o=D.def[2];D.o={...o,n:o.n+Math.round((S.heat||0)*2)};planes=[];ppl=[];fx=[];queue=[];runway=null;busy=0;mode='sheet';$('title').hidden=true;$('hud').hidden=false;layout();hud();
+ const how=day?'':`<div class="how">${[['land','Land the aircraft that are circling.'],['grand','Turn each one round, quick or grand, then board it.'],['drink','Look after the passengers. And the people who work here.']].map(([i,t])=>`<canvas width="88" height="88" data-i="${i}"></canvas><div>${t}</div>`).join('')}</div>`;
+ card(`<canvas id="tp" role="img" aria-label="Vintage travel poster for ${DEST[day%10]}"></canvas><header><h2>${D.def[0]}</h2><p>Day ${day+1}, ${D.o.n} flights expected</p></header><section><p>${D.def[1]}</p>${how||`<div class="wire"><span><b>Telegram from head office.</b> ${goal()[0]()}.</span><strong>$${prize()}</strong></div>`}</section><section class="sc pl"><h3>${PLAN(day)[0]}</h3><div class="opts">${PLAN(day)[1].map((o,i)=>`<button data-p="${i}" ${o[4]?.$&&S.cash<-o[4].$?'disabled':''}><b>${o[0]}</b><small>${o[1]}</small></button>`).join('')}</div></section>`);
+ document.querySelectorAll('.how canvas').forEach(c=>{const x=c.getContext('2d');x.scale(2,2);bubble(22,21,c.dataset.i,{r:18},x)});const pl=PLAN(day);paint($('tp'),day);
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const o=pl[1][+b.dataset.p];D.mod={};change({m:o[2]});if(o[4])change(o[4],S.story&&day==S.day);ac?.resume();snd('pop');$('sheet').hidden=true;begin()})}
 function headline(st){const o=D.o;if(D.div>1)return`${D.div} aircraft sent on to Shannon`;if(st<3)return'Passengers grumble at Meridian';if(D.def[0].includes('royal'))return st>3?'Her Grace is charmed':'Her Grace is kept waiting';if(o.vip&&st>3)return'Film star toasts Meridian';if(o.fog)return st>3?'Fog? What fog?':'Fog slows the crossing';if(o.snow)return st>3?'Meridian digs out in style':'Snow tangles timetable';if(o.night&&st>3)return'City of light, by midnight';if(day==5&&st>3)return'The jet age lands on time';return st>4?pick(['Finest stop on the Atlantic','Not a minute late, not a hair out of place','The martinis are worth the detour']):st>3?'A handsome day at Meridian':'Meridian muddles through'}
-function finish(){mode='sheet';const n=D.o.n,sv=D.req?D.srv/D.req:1,sc=.42*D.ont/n+.33*sv+.25*D.out/n-.04*D.div,st=sc>=.93?5:sc>=.81?4:sc>=.62?3:sc>=.4?2:1,d=day,next=d==S.day,old=S.best[d]||0;S.best[d]=Math.max(old,st);if(next)S.day++;
+function finish(){mode='sheet';const n=D.o.n,sv=D.req?D.srv/D.req:1,sc=.42*D.ont/n+.33*sv+.25*D.out/n-.04*D.div,st=sc>=.95?5:sc>=.81?4:sc>=.62?3:sc>=.4?2:1,d=day,next=d==S.day,old=S.best[d]||0;S.best[d]=Math.max(old,st);if(next)S.day++;
+ if(next&&S.story&&st<4){S.r.h=cl(rep('h')-1,-10,10)}
  const h0=S.heat||0;S.heat=cl(h0+[-.3,-.3,-.18,-.05,.08,.2][st],S.pace=='rush'?.4:0,S.pace=='easy'?.35:1);save();chime();[1,2,3,4,5].slice(0,st).forEach((_,i)=>setTimeout(()=>snd('pop'),500+i*170));
- const head=headline(st),note=S.heat>h0+.05?'Word is getting round. Expect a busier board.':S.heat<h0-.05?'Head office has eased the timetable a little.':'',last=d==9&&next?'<p><b>You did it.</b> Meridian Field is the crossroads of the world. The flights keep coming if you do.</p>':'';
+ const head=headline(st),note=S.heat>h0+.05?'Word is getting round. Expect a busier board.':S.heat<h0-.05?'Head office has eased the timetable a little.':'',last='',fin=d==9&&next&&S.story;
  const F0=[['Away on time',`${D.ont} of ${n}`],['Requests looked after',`${D.srv} of ${D.req}`],...(D.div?[['Diverted',D.div]]:[]),['Flight fees','$'+D.fees],['Lounge takings','$'+D.lounge]];
- let first=1;const draw=()=>{const y=$('sheet').scrollTop,L0=[...UPS].sort((a,b)=>(U(a[0])>=a[3].length)-(U(b[0])>=b[3].length));card(`<div class="gaz"><h2>The Meridian Gazette</h2><small><span>1958, late edition</span><span>Day ${d+1}</span><span>Five cents</span></small><h1>${head}</h1><canvas role="img" aria-label="Newspaper photograph"></canvas><div class="stars" role="img" aria-label="${st} out of 5 stars">${starRow(st)}</div></div><section>${last}${note?`<p style="text-align:center">${note}</p>`:''}<ul>${F0.map(([a,b])=>`<li><span>${a}</span><strong>${b}</strong></li>`).join('')}</ul>${`<div class="wire" style="margin-top:12px"><span><b>Head office:</b> ${goal()[0]()}. ${D.goal?'Splendid work.':`Not today (${goal()[2]()}).`}</span><strong>${D.goal?'+$'+prize():'$0'}</strong></div>`}<h3><span>Improvements</span><span>$${S.cash.toLocaleString('en')}</span></h3><ul>${L0.map(([k,nm,ds,pr])=>{const l=U(k),mx=l>=pr.length;return`<li class="${mx?'own':''}"><span><b>${nm}</b>${mx?ds[pr.length-1]:ds[l]}</span><button data-k="${k}" ${mx||S.cash<pr[l]?'disabled':''}>${mx?'Owned':'$'+pr[l].toLocaleString('en')}</button></li>`}).join('')}</ul></section><div class="end"><button class="go" id="go">${next?'Next day':`On to day ${S.day+1}`}</button></div>`);
+ let first=1;const draw=()=>{const y=$('sheet').scrollTop,L0=[...UPS].sort((a,b)=>(U(a[0])>=a[3].length)-(U(b[0])>=b[3].length));card(`<div class="gaz"><h2>The Meridian Gazette</h2><small><span>1958, late edition</span><span>Day ${d+1}</span><span>Five cents</span></small><h1>${head}</h1><canvas role="img" aria-label="Newspaper photograph"></canvas><div class="stars" role="img" aria-label="${st} out of 5 stars">${starRow(st)}</div></div><section>${D.news.length?`<div class="also"><b>Also today</b>${D.news.map(n=>`<p>${n}</p>`).join('')}</div>`:''}${last}${note?`<p style="text-align:center">${note}</p>`:''}<ul>${F0.map(([a,b])=>`<li><span>${a}</span><strong>${b}</strong></li>`).join('')}</ul>${`<div class="wire" style="margin-top:12px"><span><b>Head office:</b> ${goal()[0]()}. ${D.goal?'Splendid work.':`Not today (${goal()[2]()}).`}</span><strong>${D.goal?'+$'+prize():'$0'}</strong></div>`}<h3><span>Improvements</span><span>$${S.cash.toLocaleString('en')}</span></h3><ul>${L0.map(([k,nm,ds,pr])=>{const l=U(k),mx=l>=pr.length;return`<li class="${mx?'own':''}"><span><b>${nm}</b>${mx?ds[pr.length-1]:ds[l]}</span><button data-k="${k}" ${mx||S.cash<pr[l]?'disabled':''}>${mx?'Owned':'$'+pr[l].toLocaleString('en')}</button></li>`}).join('')}</ul></section><div class="end"><button class="go" id="go">${fin?'How it all turned out':next?'Next day':`On to day ${S.day+1}`}</button></div>`);
   paint(document.querySelector('.gaz canvas'),d,.4);document.querySelectorAll('.stars svg').forEach((x,i)=>{if(first)x.style.animationDelay=.45+i*.17+'s';else x.style.animation='none'});first=0;
-  $('sheet').scrollTop=y;document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const u=UPS.find(a=>a[0]==b.dataset.k),c=u[3][U(u[0])];if(S.cash<c)return;S.cash-=c;S.up[u[0]]=U(u[0])+1;save();snd('cash');stands.length=0;bake();hud();draw()});$('go').onclick=()=>{day=S.day;intro()}};draw()}
+  $('sheet').scrollTop=y;document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const u=UPS.find(a=>a[0]==b.dataset.k),c=u[3][U(u[0])];if(S.cash<c)return;S.cash-=c;S.up[u[0]]=U(u[0])+1;save();snd('cash');stands.length=0;bake();hud();draw()});$('go').onclick=()=>{if(fin)return ending();day=S.day;intro()}};draw()}
 function pause(){if(mode=='pause'){ac?.resume();mode='play';$('sheet').hidden=true;return}if(mode!='play')return;mode='pause';breather()}
-function breather(){card(`<header><h2>Taking a breather</h2><p>Day ${day+1}, ${D.def[0]}</p></header><section><div class="wire"><span><b>Head office:</b> ${goal()[0]()}.</span><strong>${D.goal?'Done':goal()[2]()}</strong></div><p>Tap the round white badges to act. Rings show how long people will wait. Prompt service earns bigger tips, and a run of on-time flights raises every fee.</p><button class="wide" id="sB">Settings</button><p style="margin-top:14px">Your progress is saved at the end of each day.</p></section><div class="end"><button class="go" id="go">Back to work</button><button class="alt" id="quit">Leave for the title page</button></div>`);
+function breather(){card(`<header><h2>Taking a breather</h2><p>Day ${day+1}, ${D.def[0]}</p></header><section><div class="wire"><span><b>Head office:</b> ${goal()[0]()}.</span><strong>${D.goal?'Done':goal()[2]()}</strong></div>${gauges()}<p><b>Quick</b> skips dinner: faster, but it pays less. <b>Grand</b> takes longer, pleases everyone and pays more. Rings show how long people will wait, and prompt service earns bigger tips.</p><button class="wide" id="sB">Settings</button><p style="margin-top:14px">Your progress is saved at the end of each day.</p></section><div class="end"><button class="go" id="go">Back to work</button><button class="alt" id="quit">Leave for the title page</button></div>`);
  $('sB').onclick=()=>settings(breather);$('go').onclick=pause;$('quit').onclick=front}
 /* everything a player might want to change; saved at once */
 const apply=()=>{RM=sysRM||!!S.calm;$('grain').hidden=!S.grain;mix();if(W){PB=null;layout()}};
 function settings(back){const seg=(k,o)=>`<div class="seg" role="group">${o.map(([v,t])=>`<button data-s="${k}" data-v="${v}" aria-pressed="${String(S[k])===String(v)}">${t}</button>`).join('')}</div>`,sld=(id,k,t)=>`<label class="sl" for="${id}"><span>${t}</span><input type="range" id="${id}" min="0" max="10" step="1" data-k="${k}" value="${S[k]}"></label>`,tog=(k,t,d='')=>`<label class="tg" for="t-${k}"><span><b>${t}</b>${d}</span><input type="checkbox" role="switch" id="t-${k}" data-t="${k}" ${S[k]?'checked':''}></label>`;
  const note={easy:'Fewer flights at once, and everyone waits longer.',std:'The timetable as printed.',rush:'More flights, less patience, fees up 20%.'};
- card(`<header><h2>Settings</h2></header><section><h3>Pace</h3>${seg('pace',[['easy','Leisurely'],['std','Standard'],['rush','Rush hour']])}<p class="nt" id="pn">${note[S.pace]||note.std}</p><h3>Sound</h3>${tog('snd','All sound')}${sld('v-m','mv','Music')}${sld('v-f','fv','Effects')}<h3>Play</h3>${tog('hints','Hints every day','Suggests what to tap next')}${navigator.vibrate?tog('vib','Vibrate on tap'):''}<h3>Picture</h3>${tog('calm','Less movement','Stills the snow, gulls and pulsing badges')}${tog('grain','Print grain','The speckle of an old poster')}${tog('low','Battery saver','Simpler, slower drawing for older phones')}<h3>Progress</h3><button class="wide" id="wipe">Start again from day one</button><h3>About</h3><p class="nt">Meridian Field, version 1.1<br>© 2026 Nathan Brown, Croftware. All rights reserved.<br>nathan@croftware.com</p><p class="nt">All airlines, people and places at the field are invented. Lettering: Josefin Sans, Limelight and Yellowtail, used under open licences.</p></section><div class="end"><button class="go" id="go">Done</button></div>`);
+ card(`<header><h2>Settings</h2></header><section><h3>Pace</h3>${seg('pace',[['easy','Leisurely'],['std','Standard'],['rush','Rush hour']])}<p class="nt" id="pn">${note[S.pace]||note.std}</p><h3>Sound</h3>${tog('snd','All sound')}${sld('v-m','mv','Music')}${sld('v-f','fv','Effects')}<h3>Play</h3>${tog('hints','Hints every day','Suggests what to tap next')}${navigator.vibrate?tog('vib','Vibrate on tap'):''}<h3>Picture</h3>${tog('calm','Less movement','Stills the snow, gulls and pulsing badges')}${tog('grain','Print grain','The speckle of an old poster')}${tog('low','Battery saver','Simpler, slower drawing for older phones')}<h3>Progress</h3><button class="wide" id="wipe">Start again from day one</button><h3>About</h3><p class="nt">Meridian Field, version 2.0<br>© 2026 Nathan Brown, Croftware. All rights reserved.<br>nathan@croftware.com</p><p class="nt">All airlines, people and places at the field are invented. Lettering: Josefin Sans, Limelight and Yellowtail, used under open licences.</p></section><div class="end"><button class="go" id="go">Done</button></div>`);
  const each=(q,f)=>document.querySelectorAll('#card '+q).forEach(f);
  each('[data-s]',b=>b.onclick=()=>{S[b.dataset.s]=b.dataset.v;save();each(`[data-s="${b.dataset.s}"]`,x=>x.setAttribute('aria-pressed',x===b));$('pn').textContent=note[S.pace];snd('tap')});
  each('[data-k]',i=>{i.oninput=()=>{S[i.dataset.k]=+i.value;if(i.dataset.k=='mv')S.mus=+i.value>0?1:0;mix()};i.onchange=()=>{save();if(i.dataset.k=='fv')snd('pop')}});
  each('[data-t]',i=>i.onchange=()=>{S[i.dataset.t]=i.checked?1:0;save();sw();apply();snd('tap')});
- let sure=0;$('wipe').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{if(sure&&e.target.isConnected){sure=0;e.target.textContent='Start again from day one'}},3500);return}const{mv,fv,vib,pace,calm,low,grain,hints,snd:sd,mus:mm}=S;S={day:0,cash:0,up:{},best:{},heat:0,mv,fv,vib,pace,calm,low,grain,hints,snd:sd,mus:mm};day=0;D=null;save();front()};
+ let sure=0;$('wipe').onclick=e=>{if(!sure){sure=1;e.target.textContent='Tap again to erase everything';setTimeout(()=>{if(sure&&e.target.isConnected){sure=0;e.target.textContent='Start again from day one'}},3500);return}const{mv,fv,vib,pace,calm,low,grain,hints,snd:sd,mus:mm}=S;S={day:0,cash:0,up:{},best:{},heat:0,r:{},f:{},log:[],seen:[],mv,fv,vib,pace,calm,low,grain,hints,snd:sd,mus:mm};day=0;D=null;save();front()};
  $('go').onclick=()=>{save();back()}}
 function passport(){card(`<header><h2>Passport</h2><p>Fly any day again for a better rating</p></header><section><div class="stamps">${DAYS.map((q,i)=>`<button data-d="${i}" ${i<=S.day?'':'disabled'}><canvas></canvas>${q[0]}<div>${i<=S.day?starRow(S.best[i]||0):'Not yet flown'}</div></button>`).join('')}</div></section><div class="end"><button class="go" id="go">Close</button></div>`);
  document.querySelectorAll('.stamps button').forEach(b=>{paint(b.firstChild,+b.dataset.d);b.onclick=()=>{day=+b.dataset.d;intro()}});$('go').onclick=front}
@@ -702,7 +909,7 @@ $('pau').onclick=pause;addEventListener('keydown',e=>{if(e.key=='p'||e.key=='Esc
 let ac,master,out,mus,nz;
 const mix=()=>{if(!ac)return;master.gain.value=S.snd?1:0;mus.gain.value=S.mus?.25*(S.mv??6)/6:0;out.gain.value=.5*(S.fv??6)/6};
 function audio(){if(ac)return;try{ac=new(window.AudioContext||webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);out=ac.createGain();out.connect(master);mus=ac.createGain();mus.connect(master);mix();nz=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nz.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;let nt=ac.currentTime+.2,bt=0;const Q=[[2,5,9,12],[7,11,14,17],[0,4,7,11],[9,13,16,19],[5,9,12,16],[7,11,14,17],[4,7,11,14],[9,13,16,19]],hz=m=>440*2**((m-69)/12);
- setInterval(()=>{if(ac.state!='running'){return}if(nt<ac.currentTime)nt=ac.currentTime+.05;while(nt<ac.currentTime+.4){const b=.53,q=Q[(bt>>2)%8],k=bt%4,nx=Q[((bt>>2)+1)%8][0];
+ setInterval(()=>{if(ac.state!='running'){return}if(nt<ac.currentTime)nt=ac.currentTime+.05;while(nt<ac.currentTime+.4){const b=D?.mod?.beat||.53,q=Q[(bt>>2)%8],k=bt%4,nx=Q[((bt>>2)+1)%8][0];
   tone(hz(36+(k==3?nx+(R()<.5?1:-1):q[k])),nt,.42,'triangle',.34,mus);hiss(nt,k%2?.12:.05,k%2?.06:.035);if(k%2)hiss(nt+b*.66,.04,.03);
   if(k==0||R()<.18)q.slice(1).forEach(n=>tone(hz(60+n%12),nt+(k?b*.66:0),.9,'sine',.045,mus));
   if((bt>>4)%2==0&&R()<.6){const n=72+pick(q)%12;tone(hz(n),nt+(R()<.5?b*.66:0),1.1,'sine',.1,mus);tone(hz(n)*4,nt,.12,'sine',.012,mus)}nt+=b;bt++}},150)}catch(e){ac=null}}
@@ -716,15 +923,16 @@ $('snd').onclick=()=>{S.snd=S.snd?0:1;audio();ac?.resume();mix();sw();save()};
 
 /* ---------- start ---------- */
 {const n=document.createElement('canvas');n.width=n.height=160;const x=n.getContext('2d'),d=x.createImageData(160,160);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=R()<.5?20:255;d.data[i+3]=R()*13}x.putImageData(d,0,0);$('grain').style.backgroundImage=`url(${n.toDataURL()})`}
-$('play').onclick=()=>{audio();ac?.resume();chime();day=S.day;intro()};
+$('play').onclick=()=>{audio();ac?.resume();chime();day=S.day;if(S.day>0&&S.story==null)return welcome();if(S.day==0&&S.story==null)S.story=1;if(S.story&&S.day==10&&!S.done)return ending();intro()};
+$('book').onclick=()=>{audio();ac?.resume();logbook()};
 $('pass').onclick=()=>{audio();ac?.resume();passport()};
 $('set').onclick=()=>{audio();ac?.resume();settings(front)};
-const front=()=>{const on=S.day>0||S.cash>0;$('play').textContent=on?`Continue, day ${S.day+1}`:'Open the airport';$('pass').hidden=!on;$('hud').hidden=true;$('sheet').hidden=true;$('title').hidden=false;mode='title';layout()};
+const front=()=>{const on=S.day>0||S.cash>0;$('play').textContent=on?`Continue, day ${S.day+1}`:'Open the airport';$('pass').hidden=!on;$('book').hidden=!on;$('hud').hidden=true;$('sheet').hidden=true;$('title').hidden=false;mode='title';layout()};
 const boot=d=>{load(d);apply();sw();front()};
 const h0=window.claude?.hot;if(h0?.ready)h0.ready(boot);else boot(h0?.data);
 const ro=new ResizeObserver(layout);ro.observe($('stage'));if(document.fonts?.load)Promise.all(['16px Limelight','16px Yellowtail',"400 16px 'Josefin Sans'","700 16px 'Josefin Sans'"].map(f=>document.fonts.load(f))).then(()=>{PB=null;bake();const t=$('tp');if(t&&mode=='sheet')paint(t,day)}).catch(()=>{});
 let lt=0;const tick=t=>{if(S.low&&t-lt<30){requestAnimationFrame(tick);return}const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(mode=='play')update(dt);else if(mode=='title')T+=dt;render();requestAnimationFrame(tick)};requestAnimationFrame(tick);
-window.field={get s(){return{mode,D,S,planes,ppl,stands,busy}},step:n=>{for(let i=0;i<n&&mode=='play';i++)update(.05)},art:{plane,star4,ci,box,lg,rays,cloud},act:{clear,service,board,serve,depart,plough,canBoard}};
+window.field={get s(){return{mode,D,S,planes,ppl,stands,busy}},step:n=>{for(let i=0;i<n&&mode=='play';i++)update(.05)},art:{plane,star4,ci,box,lg,rays,cloud},act:{clear,turn,stageArt,talk,TALE,ODD,ending,board,serve,depart,plough,canBoard}};
 }
 </script><script>
 /* installable, and playable without a connection */
